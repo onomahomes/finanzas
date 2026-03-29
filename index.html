@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Control Financiero v9</title>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>*{margin:0;padding:0;box-sizing:border-box}body{background:#fafbfc}input:focus,select:focus{border-color:#2563EB!important;box-shadow:0 0 0 3px rgba(37,99,235,.1)}button:hover{opacity:.9}::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}</style>
+  <script>window.storage={async get(k){const v=localStorage.getItem(k);return v?{value:v}:null},async set(k,v){localStorage.setItem(k,v)}}</script>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const{useState,useEffect,useRef}=React;
+const MN=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const EUR=n=>{if(n==null||isNaN(n))return"0,00 \u20ac";return new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(n)};
+const pct=(v,t)=>t>0?Math.min(Math.round(v/t*100),100):0;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const inWin=(sm,sy)=>{const n=new Date(),c=n.getFullYear()*12+n.getMonth(),s=sy*12+sm;return s>=c&&s<=c+2};
+const isPast=(sm,sy)=>{const n=new Date();return sy*12+sm<n.getFullYear()*12+n.getMonth()};
+const mUntil=(m,y)=>{const n=new Date(),c=n.getFullYear()*12+n.getMonth(),t=y*12+(m-1);return Math.max(1,t-c)};
+
+const INIT={
+  accounts:{
+    persRam:{name:"Personal Ramses",icon:"\ud83d\udfe2",balance:0,desc:"N\u00f3mina Ramses. De aqu\u00ed distribuyes."},
+    persMine:{name:"Personal Mine",icon:"\ud83d\udfe2",balance:0,desc:"N\u00f3mina Minervis."},
+    conjunta:{name:"Cuenta Conjunta",icon:"\ud83d\udd35",balance:0,desc:"Fijos domiciliados: alquiler, luz, seguros..."},
+    provRemunerada:{name:"Provisi\u00f3n Remunerada",icon:"\ud83d\udfe1",balance:0,desc:"Ahorro provisiones anuales."},
+    provETF:{name:"Provisi\u00f3n ETFs",icon:"\ud83d\udfe1",balance:0,desc:"Provisiones en ETFs conservadores."},
+    emergencias:{name:"Emergencias",icon:"\ud83d\udd34",balance:0,desc:"Fondo 3 meses de gastos. Siempre l\u00edquido."},
+    metaCoche:{name:"Meta Coche",icon:"\ud83d\udfe3",balance:0,desc:"Entrada coche. Enero 2027."},
+    invPublic:{name:"Public (Inversi\u00f3n)",icon:"\u26ab",balance:0,desc:"Cuenta remunerada 3%."},
+    impuestos:{name:"Provisi\u00f3n Impuestos",icon:"\ud83c\udfdb\ufe0f",balance:0,desc:"INTOCABLE. Para Hacienda."},
+  },
+  goals:[
+    {id:"coche",name:"Entrada Coche",target:12000,saved:0,deadline:"Enero 2027",active:true,icon:"\ud83d\ude97"},
+    {id:"casa",name:"Casa Inversi\u00f3n",target:50000,saved:0,deadline:"Despu\u00e9s del coche",active:false,icon:"\ud83c\udfe0"},
+  ],
+  debts:[
+    {id:"bbva",name:"BBVA",capitalInicial:1817,monthly:90.41,paid:0,tin:0,tae:0,plazoMeses:20,fechaInicio:"2026-01",seguro:"Seguro Pr\u00e9stamo BBVA",seguroMonto:13.21},
+    {id:"cet1",name:"Cetelem Chico",capitalInicial:1263,monthly:57.32,paid:0,tin:0,tae:0,plazoMeses:22,fechaInicio:"2026-01",seguro:"",seguroMonto:0},
+    {id:"cet2",name:"Cetelem Grande",capitalInicial:4699,monthly:177.45,paid:0,tin:0,tae:0,plazoMeses:26,fechaInicio:"2026-01",seguro:"",seguroMonto:0},
+    {id:"dfix",name:"DeudaFix",capitalInicial:5000,monthly:125,paid:750,tin:0,tae:0,plazoMeses:40,fechaInicio:"2025-09",seguro:"",seguroMonto:0},
+  ],
+  fixedExpenses:[
+    {id:"f5",name:"Seguro Ni\u00f1as",amount:104.73},{id:"f6",name:"Mapfre Mine e Isis",amount:128.49},{id:"f7",name:"Mapfre Ram",amount:71.33},
+    {id:"f8",name:"Alquiler",amount:1125},{id:"f9",name:"Transporte Mine",amount:38},{id:"f10",name:"Transporte Ni\u00f1as",amount:18},
+    {id:"f11",name:"Orange",amount:229.99},{id:"f12",name:"Mercado 1",amount:250},{id:"f13",name:"Mercado 2",amount:250},
+    {id:"f14",name:"Servicios",amount:282.46},{id:"f15",name:"Personal Mine",amount:500},{id:"f16",name:"Personal Ram",amount:500},
+    {id:"f18",name:"Balonmano Ash",amount:20},{id:"f19",name:"Colegio Isis",amount:699},{id:"f20",name:"P\u00e1del y Patinaje",amount:55},
+  ],
+  provisions:[
+    {id:"p1",name:"Casa Q1",amount:300,month:4,year:2026,type:"dated",saved:0},
+    {id:"p2",name:"Inscripci\u00f3n Colegio",amount:400,month:5,year:2026,type:"dated",saved:0},
+    {id:"p3",name:"Ropa Verano",amount:1100,month:5,year:2026,type:"dated",saved:0},
+    {id:"p4",name:"Casa Q2",amount:300,month:7,year:2026,type:"dated",saved:0},
+    {id:"p5",name:"Cumple Ramses",amount:800,month:7,year:2026,type:"dated",saved:0},
+    {id:"p6",name:"Ropa Invierno",amount:1100,month:9,year:2026,type:"dated",saved:0},
+    {id:"p7",name:"Casa Q3",amount:300,month:10,year:2026,type:"dated",saved:0},
+    {id:"p8",name:"Cumple Mine",amount:800,month:11,year:2026,type:"dated",saved:0},
+    {id:"p9",name:"Regalos Ni\u00f1as Navidad",amount:900,month:11,year:2026,type:"dated",saved:0},
+    {id:"p10",name:"Regalos Familia Navidad",amount:500,month:11,year:2026,type:"dated",saved:0},
+    {id:"p11",name:"Cumple Hija 3",amount:500,month:12,year:2026,type:"dated",saved:0},
+    {id:"p12",name:"Ropa Cierre A\u00f1o",amount:1100,month:12,year:2026,type:"dated",saved:0},
+    {id:"p13",name:"Nochebuena",amount:200,month:12,year:2026,type:"dated",saved:0},
+    {id:"p14",name:"Fin de A\u00f1o",amount:300,month:12,year:2026,type:"dated",saved:0},
+    {id:"p15",name:"Viaje Anual",amount:5000,month:12,year:2026,type:"dated",saved:0},
+    {id:"p16",name:"Casa Q4",amount:300,month:1,year:2027,type:"dated",saved:0},
+    {id:"p17",name:"Quincea\u00f1os",amount:3000,month:1,year:2027,type:"dated",saved:0},
+    {id:"p18",name:"Salidas",amount:400,month:0,year:0,type:"monthly",saved:0},
+    {id:"p19",name:"Cumple Familiares",amount:67,month:0,year:0,type:"monthly",saved:0},
+    {id:"p20",name:"Fondo Emergencia",amount:14200,month:12,year:2026,type:"dated",saved:0},
+    {id:"p21",name:"Entrada Coche",amount:12000,month:1,year:2027,type:"dated",saved:0},
+  ],
+  taxConfig:{ramsesPct:12,minePct:5},
+  investments:{tradeRepublic:{purchases:[],currentValue:0},gold:{purchases:[],currentPricePerGram:0}},
+  monthlyData:{},transfers:[],
+};
+
+const TABS=[
+  {id:"resumen",label:"Resumen",icon:"\ud83d\udcca"},{id:"entrada",label:"Entrada",icon:"\u270f\ufe0f"},
+  {id:"mes",label:"Mes a Mes",icon:"\ud83d\udcc5"},{id:"prev",label:"Previsiones",icon:"\ud83d\udccb"},
+  {id:"inv",label:"Inversiones",icon:"\ud83d\udcb0"},{id:"deudas",label:"Deudas",icon:"\ud83d\udcb3"},
+  {id:"cuentas",label:"Cuentas",icon:"\ud83c\udfe6"},
+];
+
+function Bar({value,max,color="#2563EB",label}){const p=pct(value,max);return<div style={{marginBottom:4}}>{label&&<div style={{display:"flex",justifyContent:"space-between",marginBottom:3}}><span style={{fontSize:12,color:"#6b7280"}}>{label}</span><span style={{fontSize:12,color,fontWeight:600}}>{p}%</span></div>}<div style={{width:"100%",height:8,background:"#f1f5f9",borderRadius:6,overflow:"hidden"}}><div style={{width:`${Math.min(p,100)}%`,height:"100%",background:color,borderRadius:6,transition:"width .6s ease"}}/></div></div>}
+function StatBox({label,value,sub,color="#1e293b",accent="#f1f5f9"}){return<div style={{background:accent,borderRadius:12,padding:14}}><div style={{fontSize:10,color:"#94a3b8",fontWeight:500,marginBottom:2,textTransform:"uppercase",letterSpacing:.5}}>{label}</div><div style={{fontSize:18,fontWeight:700,color}}>{value}</div>{sub&&<div style={{fontSize:11,color:"#94a3b8",marginTop:2}}>{sub}</div>}</div>}
+function EditCell({value,onSave}){const[e,setE]=useState(false);const[v,setV]=useState(value);const r=useRef();useEffect(()=>{if(e&&r.current)r.current.focus()},[e]);if(e)return<input ref={r} style={{background:"#fff",border:"2px solid #2563EB",borderRadius:6,padding:"4px 8px",fontSize:13,width:90,outline:"none",textAlign:"right"}} value={v} onChange={ev=>setV(ev.target.value)} onBlur={()=>{onSave(parseFloat(v)||0);setE(false)}} onKeyDown={ev=>{if(ev.key==="Enter"){onSave(parseFloat(v)||0);setE(false)}}}/>;return<span onClick={()=>{setV(value);setE(true)}} style={{cursor:"pointer",borderBottom:"1px dashed #cbd5e1"}}>{EUR(value)} <span style={{fontSize:12,opacity:0.3}}>{"\u270f\ufe0f"}</span></span>}
+
+function App(){
+  const[data,setData]=useState(null);const[loading,setLoading]=useState(true);const[tab,setTab]=useState("resumen");
+  const[sm,setSm]=useState(new Date().getMonth());const[sy,setSy]=useState(new Date().getFullYear());
+  const[toast,setToast]=useState(null);
+  const[incSrc,setIncSrc]=useState("");const[incCustom,setIncCustom]=useState("");const[incConcept,setIncConcept]=useState("");const[incConceptCustom,setIncConceptCustom]=useState("");const[incAmt,setIncAmt]=useState("");
+  const[varName,setVarName]=useState("");const[varAmt,setVarAmt]=useState("");
+  const[goalAmt,setGoalAmt]=useState("");const[goalId,setGoalId]=useState("coche");
+  const[newFN,setNewFN]=useState("");const[newFA,setNewFA]=useState("");
+  const[txFrom,setTxFrom]=useState("persRam");const[txTo,setTxTo]=useState("conjunta");const[txAmt,setTxAmt]=useState("");const[txNote,setTxNote]=useState("");
+  const[ndF,setNdF]=useState({name:"",capital:"",tin:"",tae:"",plazo:"",fecha:"",cuota:"",seguro:"",seguroMonto:""});
+  const[trDate,setTrDate]=useState("");const[trType,setTrType]=useState("ETF");const[trName,setTrName]=useState("");const[trQty,setTrQty]=useState("");const[trPrice,setTrPrice]=useState("");const[trVal,setTrVal]=useState("");
+  const[gDate,setGDate]=useState("");const[gGrams,setGGrams]=useState("");const[gMarket,setGMarket]=useState("");const[gPaid,setGPaid]=useState("");const[gBrand,setGBrand]=useState("");const[gCur,setGCur]=useState("");
+
+  const sT=m=>{setToast(m);setTimeout(()=>setToast(null),2500)};
+  const mk=`${sy}-${String(sm+1).padStart(2,'0')}`;
+
+  useEffect(()=>{(async()=>{try{const r=await window.storage.get("ramses-v9");if(r?.value)setData(JSON.parse(r.value));else{setData(INIT);await window.storage.set("ramses-v9",JSON.stringify(INIT))}}catch{setData(INIT)}setLoading(false)})()},[]);
+  const save=async d=>{setData(d);try{await window.storage.set("ramses-v9",JSON.stringify(d))}catch{}};
+  const getMd=()=>data?.monthlyData?.[mk]||{incomes:[],varExpenses:[],fixedPaid:{},debtsPaid:{},planConfirmed:{}};
+  const setMd=md=>save({...data,monthlyData:{...data.monthlyData,[mk]:md}});
+
+  if(loading||!data)return<div style={{fontFamily:"'DM Sans',sans-serif",background:"#fafbfc",minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center"}}><div style={{fontSize:22,fontWeight:600,color:"#2563EB"}}>Cargando...</div></div>;
+
+  const sw=inWin(sm,sy);const pa=isPast(sm,sy);const md=getMd();
+  const tF=data.fixedExpenses.reduce((s,e)=>s+e.amount,0);
+  const tDC=data.debts.reduce((s,d)=>s+d.monthly+(d.seguroMonto||0),0);
+  const tDR=data.debts.reduce((s,d)=>s+(d.capitalInicial-d.paid),0);
+
+  const getProvNeed=p=>{if(p.type==="monthly")return p.amount;const remaining=Math.max(0,p.amount-(p.saved||0));if(remaining<=0)return 0;return Math.round(remaining/mUntil(p.month,p.year)*100)/100};
+  const provSorted=[...data.provisions].sort((a,b)=>{if(a.type==="monthly"&&b.type==="monthly")return 0;if(a.type==="monthly")return 1;if(b.type==="monthly")return-1;return(a.year*12+a.month)-(b.year*12+b.month)});
+  const monthlyProvs=data.provisions.filter(p=>p.type==="monthly");
+  const datedProvs=data.provisions.filter(p=>p.type==="dated"&&(p.amount-(p.saved||0))>0);
+  const totalMonthlyFixed=monthlyProvs.reduce((s,p)=>s+p.amount,0);
+  const totalDatedNeed=datedProvs.reduce((s,p)=>s+getProvNeed(p),0);
+  const tPM=totalMonthlyFixed+totalDatedNeed;
+
+  const tI=md.incomes?.reduce((s,i)=>s+i.amount,0)||0;
+  const tV=md.varExpenses?.reduce((s,e)=>s+e.amount,0)||0;
+
+  const ramVar=md.incomes?.filter(i=>i.source==="Ramses Variable").reduce((s,i)=>s+i.amount,0)||0;
+  const mineVar=md.incomes?.filter(i=>i.source==="Mine Variable").reduce((s,i)=>s+i.amount,0)||0;
+  const taxRam=Math.round(ramVar*data.taxConfig.ramsesPct/100*100)/100;
+  const taxMine=Math.round(mineVar*data.taxConfig.minePct/100*100)/100;
+  const totalTax=taxRam+taxMine;
+
+  const allFixed=sw?tF+tDC:0;
+  const obligations=totalTax+allFixed+tV+totalMonthlyFixed;
+  const extra=Math.max(0,tI-obligations);
+
+  const calcPlan=()=>{
+    if(tI<=0)return[];
+    const plan=[];
+    if(totalTax>0)plan.push({id:"tax",label:"\ud83c\udfdb\ufe0f Impuestos",amount:totalTax,detail:`Ram ${EUR(taxRam)} (${data.taxConfig.ramsesPct}%) + Mine ${EUR(taxMine)} (${data.taxConfig.minePct}%)`,dest:"impuestos"});
+    if(allFixed>0)plan.push({id:"conjunta",label:"\ud83d\udd35 Conjunta (Fijos+Deudas)",amount:allFixed,detail:`Fijos ${EUR(tF)} + Deudas ${EUR(tDC)}`,dest:"conjunta"});
+    monthlyProvs.forEach(p=>plan.push({id:`mo-${p.id}`,label:`\ud83d\udccb ${p.name}`,amount:p.amount,detail:"Mensual fijo",dest:"provRemunerada"}));
+    if(extra>0&&totalDatedNeed>0){
+      const toDistribute=Math.min(extra,totalDatedNeed);
+      datedProvs.forEach(p=>{
+        const need=getProvNeed(p);if(need<=0)return;
+        const share=Math.round(toDistribute*(need/totalDatedNeed)*100)/100;
+        const remaining=p.amount-(p.saved||0);
+        const actual=Math.min(share,remaining);
+        if(actual>0){const m=mUntil(p.month,p.year);const provPct=Math.round(need/totalDatedNeed*100);plan.push({id:`prov-${p.id}`,label:`\ud83d\udccb ${p.name}`,amount:actual,detail:`${MN[p.month-1]} ${p.year} \u00b7 ${m} meses \u00b7 ${provPct}% del extra`,dest:"provRemunerada",provId:p.id})}
+      });
+      const remainder=extra-toDistribute;
+      if(remainder>0)plan.push({id:"libre",label:"\ud83d\udc9a Libre",amount:Math.round(remainder*100)/100,detail:"Sobrante despu\u00e9s de todas las provisiones",dest:null});
+    }else if(extra>0&&totalDatedNeed<=0){
+      plan.push({id:"libre",label:"\ud83d\udc9a Libre",amount:extra,detail:"Todas las provisiones cubiertas",dest:null});
+    }
+    return plan;
+  };
+
+  const confirmItem=(item)=>{
+    let nd={...data};
+    if(item.dest){nd={...nd,accounts:{...nd.accounts,[item.dest]:{...nd.accounts[item.dest],balance:nd.accounts[item.dest].balance+item.amount}}}}
+    if(item.provId){nd={...nd,provisions:nd.provisions.map(p=>p.id===item.provId?{...p,saved:(p.saved||0)+item.amount}:p)};if(item.provId==="p21"){nd={...nd,goals:nd.goals.map(g=>g.id==="coche"?{...g,saved:g.saved+item.amount}:g)}}}
+    const newMd={...md,planConfirmed:{...md.planConfirmed,[item.id]:true}};
+    save({...nd,monthlyData:{...nd.monthlyData,[mk]:newMd}});
+    sT(`\u2705 ${EUR(item.amount)} \u2192 ${item.label}`);
+  };
+
+  const toggleDP=did=>{const w=md.debtsPaid?.[did]||false;const d=data.debts.find(x=>x.id===did);if(!d)return;const a=d.monthly+(d.seguroMonto||0);save({...data,debts:data.debts.map(x=>x.id!==did?x:{...x,paid:w?Math.max(0,x.paid-a):Math.min(x.capitalInicial,x.paid+a)}),monthlyData:{...data.monthlyData,[mk]:{...md,debtsPaid:{...md.debtsPaid,[did]:!w}}}});sT(w?"Revertido":`\u2705 ${d.name}`)};
+
+  const goldGT=data.investments.gold.purchases.reduce((s,g)=>s+g.grams,0);
+  const goldCT=data.investments.gold.purchases.reduce((s,g)=>s+g.paidTotal,0);
+  const goldCV=goldGT*(data.investments.gold.currentPricePerGram||0);
+  const goldPnl=goldCV>0?goldCV-goldCT:0;
+  const trTI=data.investments.tradeRepublic.purchases.reduce((s,p)=>s+p.quantity*p.pricePerUnit,0);
+  const trPnl=data.investments.tradeRepublic.currentValue-trTI;
+  const patrimonio=data.investments.tradeRepublic.currentValue+goldCV+data.goals.reduce((s,g)=>s+g.saved,0)+Object.values(data.accounts).reduce((s,a)=>s+a.balance,0);
+
+  const plan=calcPlan();
+  const planTotal=plan.reduce((s,p)=>s+p.amount,0);
+
+  const C={card:{background:"#fff",borderRadius:14,padding:20,border:"1px solid #e5e7eb",marginBottom:14,boxShadow:"0 1px 3px rgba(0,0,0,0.04)"},title:{fontSize:14,color:"#1e293b",fontWeight:700,marginBottom:14,display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"},inp:{background:"#f8fafc",border:"1px solid #e2e8f0",borderRadius:8,padding:"9px 12px",color:"#1e293b",fontSize:13,width:"100%",outline:"none",fontFamily:"'DM Sans',sans-serif",boxSizing:"border-box"},lbl:{fontSize:11,color:"#94a3b8",display:"block",marginBottom:4,fontWeight:500},thr:{textAlign:"left",padding:"8px 12px",fontSize:11,color:"#94a3b8",textTransform:"uppercase",letterSpacing:.5,borderBottom:"2px solid #f1f5f9",fontWeight:600},tdr:{padding:"10px 12px",fontSize:13,color:"#1e293b",borderBottom:"1px solid #f8fafc"}};
+  const sel={...C.inp,appearance:"auto"};
+  const bt=(bg="#2563EB",c="#fff")=>({background:bg,color:c,border:"none",borderRadius:8,padding:"9px 18px",fontWeight:600,cursor:"pointer",fontSize:13,fontFamily:"'DM Sans',sans-serif",whiteSpace:"nowrap"});
+  const prev=()=>{if(sm===0){setSm(11);setSy(y=>y-1)}else setSm(m=>m-1)};
+  const nxt=()=>{if(sm===11){setSm(0);setSy(y=>y+1)}else setSm(m=>m+1)};
+  const MNav=()=><div style={{display:"flex",gap:10,alignItems:"center",justifyContent:"center",marginBottom:20}}><button onClick={prev} style={{background:"#f1f5f9",border:"none",borderRadius:8,padding:"8px 16px",cursor:"pointer",fontSize:16,fontWeight:600}}>{"\u25c0"}</button><span style={{fontWeight:700,fontSize:18,minWidth:180,textAlign:"center"}}>{MN[sm]} {sy}</span><button onClick={nxt} style={{background:"#f1f5f9",border:"none",borderRadius:8,padding:"8px 16px",cursor:"pointer",fontSize:16,fontWeight:600}}>{"\u25b6"}</button></div>;
+
+  return(
+    <div style={{fontFamily:"'DM Sans',sans-serif",background:"#fafbfc",color:"#1e293b",minHeight:"100vh"}}>
+      <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+      <div style={{maxWidth:940,margin:"0 auto",padding:"16px 20px"}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:20,flexWrap:"wrap",gap:12}}>
+          <div><div style={{fontSize:22,fontWeight:700}}>Control Financiero</div><div style={{fontSize:12,color:"#94a3b8"}}>Ramses & Minervis &middot; {sy}</div></div>
+          <div style={{display:"flex",gap:2,background:"#f1f5f9",borderRadius:10,padding:3,flexWrap:"wrap"}}>
+            {TABS.map(t=><button key={t.id} onClick={()=>setTab(t.id)} style={{padding:"7px 10px",borderRadius:8,border:"none",cursor:"pointer",fontSize:11,fontWeight:tab===t.id?600:400,background:tab===t.id?"#fff":"transparent",color:tab===t.id?"#2563EB":"#94a3b8",boxShadow:tab===t.id?"0 1px 3px rgba(0,0,0,0.08)":"none"}}>{t.icon} {t.label}</button>)}
+          </div>
+        </div>
+        {["resumen","entrada","mes"].includes(tab)&&<MNav/>}
+
+        {/* RESUMEN */}
+        {tab==="resumen"&&<>
+          {pa&&!md.incomes?.length&&<div style={{textAlign:"center",padding:10,background:"#f1f5f9",borderRadius:8,fontSize:12,color:"#94a3b8",marginBottom:14}}>Sin registros</div>}
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(155px,1fr))",gap:10,marginBottom:14}}>
+            <StatBox label="Fijos/mes" value={sw?EUR(tF):"\u2014"} color="#dc2626" accent="#fef2f2"/>
+            <StatBox label="Deudas/mes" value={EUR(tDC)} color="#d97706" accent="#fffbeb"/>
+            <StatBox label="Previsiones/mes" value={EUR(tPM)} color="#7c3aed" accent="#f5f3ff"/>
+            <StatBox label="Impuestos" value={EUR(totalTax)} color="#1e293b" accent="#f1f5f9"/>
+            <StatBox label="Deuda pend." value={EUR(tDR)} color="#dc2626" accent="#fef2f2"/>
+            <StatBox label="Patrimonio" value={EUR(patrimonio)} color="#16a34a" accent="#f0fdf4"/>
+          </div>
+          <div style={C.card}>
+            <div style={C.title}>Balance {MN[sm]}</div>
+            {tI>0?<>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr 1fr",gap:8,marginBottom:14}}>
+                <StatBox label="Ingresos" value={EUR(tI)} color="#16a34a" accent="#f0fdf4"/>
+                <StatBox label="Impuestos" value={EUR(totalTax)} color="#1e293b" accent="#f1f5f9"/>
+                <StatBox label="Obligaciones" value={EUR(allFixed+tV+totalMonthlyFixed)} color="#dc2626" accent="#fef2f2"/>
+                <StatBox label="Extra a distribuir" value={EUR(extra)} color={extra>0?"#2563EB":"#dc2626"} accent={extra>0?"#eff6ff":"#fef2f2"}/>
+              </div>
+              <Bar value={tI-extra} max={tI} color={extra>0?"#16a34a":"#dc2626"} label="Comprometido vs Ingreso"/>
+            </>:<div style={{textAlign:"center",padding:20,color:"#94a3b8",fontSize:13}}>Mete ingresos en Entrada</div>}
+          </div>
+          {plan.length>0&&tI>0&&<div style={C.card}>
+            <div style={C.title}>Distribuci\u00f3n del Ingreso</div>
+            {plan.map(item=>{const ok=md.planConfirmed?.[item.id];return<div key={item.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"12px 14px",background:ok?"#f0fdf4":"#f8fafc",borderRadius:10,marginBottom:6,border:ok?"1px solid #bbf7d0":"1px solid #e5e7eb"}}>
+              <div style={{flex:1}}>
+                <div style={{fontWeight:600,fontSize:13,color:ok?"#16a34a":"#1e293b"}}>{ok?"\u2705 ":""}{item.label}</div>
+                <div style={{fontSize:11,color:"#94a3b8",marginTop:2}}>{item.detail}</div>
+              </div>
+              <div style={{display:"flex",alignItems:"center",gap:10}}>
+                <span style={{fontWeight:700,fontSize:15,color:ok?"#16a34a":"#2563EB"}}>{EUR(item.amount)}</span>
+                {!ok&&item.dest&&<button onClick={()=>confirmItem(item)} style={{...bt("#16a34a"),padding:"6px 12px",fontSize:11}}>Confirmar</button>}
+              </div>
+            </div>})}
+            <div style={{marginTop:10,padding:12,background:"#eff6ff",borderRadius:8,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+              <span style={{fontSize:12,color:"#2563EB",fontWeight:600}}>{Object.values(md.planConfirmed||{}).filter(Boolean).length}/{plan.filter(p=>p.dest).length} confirmadas</span>
+              <span style={{fontSize:12,color:"#2563EB"}}>Total: {EUR(planTotal)}</span>
+            </div>
+          </div>}
+          <div style={C.card}>
+            <div style={C.title}>Inversiones</div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+              <StatBox label="Trade Republic" value={EUR(data.investments.tradeRepublic.currentValue)} sub={`${trPnl>=0?"+":""}${EUR(trPnl)}`} color={trPnl>=0?"#16a34a":"#dc2626"} accent={trPnl>=0?"#f0fdf4":"#fef2f2"}/>
+              <StatBox label="Oro F\u00edsico" value={goldCV>0?EUR(goldCV):`${goldGT.toFixed(2)}g`} sub={goldCV>0?`${goldPnl>=0?"+":""}${EUR(goldPnl)}`:`Inv: ${EUR(goldCT)}`} color="#d97706" accent="#fffbeb"/>
+            </div>
+          </div>
+        </>}
+
+        {/* ENTRADA */}
+        {tab==="entrada"&&<>
+          <div style={C.card}>
+            <div style={C.title}>Registrar Ingreso</div>
+            <div style={{display:"grid",gridTemplateColumns:"2fr 1fr auto",gap:10,alignItems:"end"}}>
+              <div><label style={C.lbl}>Fuente</label>
+                <select style={sel} value={incSrc} onChange={e=>{setIncSrc(e.target.value);if(e.target.value!=="Otro")setIncCustom("")}}>
+                  <option value="">Seleccionar...</option><option>Ramses Fijo</option><option>Ramses Variable</option><option>Mine Fijo</option><option>Mine Variable</option><option>Otro</option>
+                </select></div>
+              <div><label style={C.lbl}>Monto \u20ac</label><input style={C.inp} type="number" placeholder="0.00" value={incAmt} onChange={e=>setIncAmt(e.target.value)}/></div>
+              <button style={bt()} onClick={()=>{const a=parseFloat(incAmt);const src=incSrc==="Otro"?(incCustom||"Otro"):incSrc;if(!src||!a)return;const concept=incConcept==="otro"?(incConceptCustom||""):incConcept?[...data.fixedExpenses,...(md.varExpenses||[])].find(f=>f.id===incConcept)?.name||incConcept:"";setMd({...md,incomes:[...(md.incomes||[]),{id:uid(),source:src,amount:a,concept}]});setIncSrc("");setIncAmt("");setIncCustom("");setIncConcept("");setIncConceptCustom("");sT(`\u2705 ${EUR(a)}`)}}>Agregar</button>
+            </div>
+            {incSrc==="Otro"&&<div style={{marginTop:10,padding:12,background:"#eff6ff",borderRadius:8}}>
+              <label style={C.lbl}>De d\u00f3nde?</label><input style={C.inp} placeholder="Mam\u00e1, freelance..." value={incCustom} onChange={e=>setIncCustom(e.target.value)}/>
+              <label style={{...C.lbl,marginTop:10}}>Concepto</label>
+              <select style={sel} value={incConcept} onChange={e=>setIncConcept(e.target.value)}>
+                <option value="">Seleccionar...</option>
+                <optgroup label="Gastos Fijos">{data.fixedExpenses.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>
+                {md.varExpenses?.length>0&&<optgroup label="Variables">{md.varExpenses.map(v=><option key={v.id} value={v.id}>{v.name}</option>)}</optgroup>}
+                <option value="otro">Otro</option>
+              </select>
+              {incConcept==="otro"&&<div style={{marginTop:8}}><input style={C.inp} placeholder="Concepto?" value={incConceptCustom} onChange={e=>setIncConceptCustom(e.target.value)}/></div>}
+            </div>}
+            {(incSrc==="Ramses Variable"||incSrc==="Mine Variable")&&incAmt&&<div style={{marginTop:10,padding:10,background:"#fef2f2",borderRadius:8,fontSize:12,color:"#dc2626"}}>
+              Se apartar\u00e1n <strong>{EUR(parseFloat(incAmt)*(incSrc==="Ramses Variable"?data.taxConfig.ramsesPct:data.taxConfig.minePct)/100)}</strong> para impuestos
+            </div>}
+          </div>
+          <div style={C.card}>
+            <div style={C.title}>Config Impuestos</div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
+              <div><label style={C.lbl}>% Ramses ({data.taxConfig.ramsesPct}%)</label><div style={{display:"flex",gap:6}}><input style={C.inp} type="number" id="txR" placeholder={data.taxConfig.ramsesPct}/><button style={{...bt(),padding:"6px 12px"}} onClick={()=>{const v=parseFloat(document.getElementById("txR").value);if(!isNaN(v))save({...data,taxConfig:{...data.taxConfig,ramsesPct:v}});sT("\u2705")}}>OK</button></div></div>
+              <div><label style={C.lbl}>% Mine ({data.taxConfig.minePct}%)</label><div style={{display:"flex",gap:6}}><input style={C.inp} type="number" id="txM" placeholder={data.taxConfig.minePct}/><button style={{...bt(),padding:"6px 12px"}} onClick={()=>{const v=parseFloat(document.getElementById("txM").value);if(!isNaN(v))save({...data,taxConfig:{...data.taxConfig,minePct:v}});sT("\u2705")}}>OK</button></div></div>
+            </div>
+          </div>
+          <div style={C.card}>
+            <div style={C.title}>Gasto Variable</div>
+            <div style={{display:"grid",gridTemplateColumns:"2fr 1fr auto",gap:10,alignItems:"end"}}>
+              <div><label style={C.lbl}>Concepto</label><input style={C.inp} placeholder="Cumple, cena..." value={varName} onChange={e=>setVarName(e.target.value)}/></div>
+              <div><label style={C.lbl}>\u20ac</label><input style={C.inp} type="number" placeholder="0" value={varAmt} onChange={e=>setVarAmt(e.target.value)}/></div>
+              <button style={bt()} onClick={()=>{const a=parseFloat(varAmt);if(!varName||!a)return;setMd({...md,varExpenses:[...(md.varExpenses||[]),{id:uid(),name:varName,amount:a}]});setVarName("");setVarAmt("");sT("\u2705")}}>+</button>
+            </div>
+          </div>
+          <div style={C.card}>
+            <div style={C.title}>Gastos Fijos</div>
+            <div style={{maxHeight:250,overflowY:"auto"}}>{data.fixedExpenses.map(e=><div key={e.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"7px 10px",borderBottom:"1px solid #f1f5f9"}}><span style={{fontSize:13,flex:1}}>{e.name}</span><div style={{display:"flex",alignItems:"center",gap:8}}><EditCell value={e.amount} onSave={v=>{save({...data,fixedExpenses:data.fixedExpenses.map(x=>x.id===e.id?{...x,amount:v}:x)});sT("\u2705")}}/><span style={{cursor:"pointer",fontSize:12,opacity:0.3}} onClick={()=>{if(confirm("Eliminar?")){save({...data,fixedExpenses:data.fixedExpenses.filter(x=>x.id!==e.id)});sT("\ud83d\uddd1")}}}>&#128465;</span></div></div>)}</div>
+            <div style={{marginTop:8,display:"grid",gridTemplateColumns:"2fr 1fr auto",gap:8,alignItems:"end"}}>
+              <input style={C.inp} placeholder="Nuevo..." value={newFN} onChange={e=>setNewFN(e.target.value)}/>
+              <input style={C.inp} type="number" placeholder="0" value={newFA} onChange={e=>setNewFA(e.target.value)}/>
+              <button style={bt()} onClick={()=>{const a=parseFloat(newFA);if(!newFN||!a)return;save({...data,fixedExpenses:[...data.fixedExpenses,{id:uid(),name:newFN,amount:a}]});setNewFN("");setNewFA("");sT("\u2705")}}>+</button>
+            </div>
+          </div>
+          <div style={{textAlign:"center",marginTop:16,paddingBottom:20}}><button style={{background:"#fef2f2",color:"#dc2626",border:"1px solid #fecaca",borderRadius:8,padding:"10px 20px",fontWeight:600,cursor:"pointer",fontSize:12}} onClick={()=>{if(confirm("Borrar TODO?")){save(INIT);sT("\ud83d\udd04")}}}>Reiniciar</button></div>
+        </>}
+
+        {/* MES A MES */}
+        {tab==="mes"&&<>
+          <div style={C.card}><div style={C.title}>Ingresos</div>
+            {md.incomes?.length>0?<table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr><th style={C.thr}>Fuente</th><th style={C.thr}>Concepto</th><th style={{...C.thr,textAlign:"right"}}>Monto</th></tr></thead><tbody>
+              {md.incomes.map((i,idx)=><tr key={idx}><td style={C.tdr}>{i.source}</td><td style={{...C.tdr,color:"#94a3b8",fontSize:12}}>{i.concept||"\u2014"}</td><td style={{...C.tdr,textAlign:"right",color:"#16a34a",fontWeight:600}}>{EUR(i.amount)}</td></tr>)}
+              <tr><td style={{...C.tdr,fontWeight:700,borderTop:"2px solid #e5e7eb"}} colSpan={2}>TOTAL</td><td style={{...C.tdr,textAlign:"right",fontWeight:700,color:"#16a34a",borderTop:"2px solid #e5e7eb"}}>{EUR(tI)}</td></tr>
+            </tbody></table>:<div style={{color:"#94a3b8",fontSize:13,textAlign:"center",padding:20}}>Sin ingresos</div>}
+          </div>
+          {sw&&<><div style={C.card}><div style={C.title}>Fijos <span style={{fontWeight:400,color:"#94a3b8",fontSize:12}}>&mdash; {EUR(tF)}</span></div>
+            <table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr><th style={C.thr}>Concepto</th><th style={{...C.thr,textAlign:"right"}}>Monto</th><th style={{...C.thr,textAlign:"center",width:50}}>{"\u2713"}</th></tr></thead><tbody>
+              {data.fixedExpenses.map(e=>{const p=md.fixedPaid?.[e.id]||false;return<tr key={e.id} style={{background:p?"#f0fdf4":"transparent"}}><td style={{...C.tdr,color:p?"#16a34a":"#1e293b"}}>{p?"\u2713 ":""}{e.name}</td><td style={{...C.tdr,textAlign:"right"}}>{EUR(e.amount)}</td><td style={{...C.tdr,textAlign:"center"}}><span onClick={()=>setMd({...md,fixedPaid:{...md.fixedPaid,[e.id]:!p}})} style={{cursor:"pointer",fontSize:18}}>{p?"\u2705":"\u2b1c"}</span></td></tr>})}
+            </tbody></table>
+            <div style={{marginTop:8}}><Bar value={Object.values(md.fixedPaid||{}).filter(Boolean).length} max={data.fixedExpenses.length} color="#2563EB" label={`${Object.values(md.fixedPaid||{}).filter(Boolean).length}/${data.fixedExpenses.length}`}/></div>
+          </div>
+          <div style={C.card}><div style={C.title}>Deudas <span style={{fontWeight:400,color:"#94a3b8",fontSize:12}}>&mdash; {EUR(tDC)}</span></div>
+            <table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr><th style={C.thr}>Deuda</th><th style={{...C.thr,textAlign:"right"}}>Cuota</th><th style={{...C.thr,textAlign:"center",width:50}}>{"\u2713"}</th></tr></thead><tbody>
+              {data.debts.map(d=>{const p=md.debtsPaid?.[d.id]||false;return<tr key={d.id} style={{background:p?"#f0fdf4":"transparent"}}><td style={{...C.tdr,color:p?"#16a34a":"#1e293b"}}>{p?"\u2713 ":""}{d.name}</td><td style={{...C.tdr,textAlign:"right"}}>{EUR(d.monthly+(d.seguroMonto||0))}</td><td style={{...C.tdr,textAlign:"center"}}><span onClick={()=>toggleDP(d.id)} style={{cursor:"pointer",fontSize:18}}>{p?"\u2705":"\u2b1c"}</span></td></tr>})}
+            </tbody></table>
+          </div></>}
+          {!sw&&<div style={C.card}><div style={C.title}>Fijos</div><div style={{textAlign:"center",padding:20,color:"#94a3b8",fontSize:13}}>{pa?"Sin registro":"Futuro"}</div></div>}
+          <div style={C.card}><div style={C.title}>Variables <span style={{fontWeight:400,color:"#94a3b8",fontSize:12}}>&mdash; {EUR(tV)}</span></div>
+            {md.varExpenses?.length>0?<table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr><th style={C.thr}>Concepto</th><th style={{...C.thr,textAlign:"right"}}>Monto</th><th style={{...C.thr,width:30}}></th></tr></thead><tbody>
+              {md.varExpenses.map(e=><tr key={e.id}><td style={C.tdr}>{e.name}</td><td style={{...C.tdr,textAlign:"right"}}>{EUR(e.amount)}</td><td style={{...C.tdr,textAlign:"center"}}><span style={{cursor:"pointer"}} onClick={()=>{setMd({...md,varExpenses:md.varExpenses.filter(x=>x.id!==e.id)});sT("\ud83d\uddd1")}}>&#128465;</span></td></tr>)}</tbody></table>
+            :<div style={{color:"#94a3b8",fontSize:13,textAlign:"center",padding:20}}>Sin variables</div>}
+          </div>
+        </>}
+
+        {/* PREVISIONES */}
+        {tab==="prev"&&<>
+          <div style={C.card}><div style={C.title}>Metas</div>
+            {data.goals.map(g=>{const p=pct(g.saved,g.target);return<div key={g.id} style={{marginBottom:20,opacity:g.active?1:0.4}}>
+              <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}><div><span style={{fontSize:20,marginRight:6}}>{g.icon}</span><span style={{fontWeight:700,fontSize:16}}>{g.name}</span>{!g.active&&<span style={{marginLeft:8,padding:"2px 8px",borderRadius:6,fontSize:10,background:"#f1f5f9",color:"#94a3b8"}}>ESPERA</span>}</div><span style={{fontSize:11,color:"#94a3b8"}}>{g.deadline}</span></div>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:8}}>
+                <StatBox label="Ahorrado" value={EUR(g.saved)} color="#2563EB" accent="#eff6ff"/>
+                <StatBox label="Objetivo" value={EUR(g.target)} color="#1e293b" accent="#f8fafc"/>
+                <StatBox label={g.saved>=g.target?"Listo":"Falta"} value={g.saved>=g.target?"\u2705":EUR(g.target-g.saved)} color={g.saved>=g.target?"#16a34a":"#d97706"} accent={g.saved>=g.target?"#f0fdf4":"#fffbeb"}/>
+              </div>
+              <Bar value={g.saved} max={g.target} color={p>=100?"#16a34a":"#2563EB"} label="Progreso"/>
+            </div>})}
+          </div>
+          <div style={C.card}><div style={C.title}>Previsiones <span style={{fontWeight:400,color:"#94a3b8",fontSize:12}}>&mdash; {EUR(tPM)}/mes</span></div>
+            <table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr><th style={C.thr}>Concepto</th><th style={{...C.thr,textAlign:"right"}}>Total</th><th style={{...C.thr,textAlign:"right"}}>Ahorrado</th><th style={{...C.thr,textAlign:"right"}}>Fecha</th><th style={{...C.thr,textAlign:"right"}}>Meses</th><th style={{...C.thr,textAlign:"right"}}>\u20ac/mes</th><th style={{...C.thr,textAlign:"right"}}>%</th></tr></thead><tbody>
+              {provSorted.map(p=>{const m=p.type==="monthly"?null:mUntil(p.month,p.year);const need=getProvNeed(p);const urg=m!==null&&m<=2;const sv=p.saved||0;const done=p.type==="dated"&&sv>=p.amount;const share=tPM>0?Math.round(need/tPM*100):0;
+                return<tr key={p.id} style={{background:done?"#f0fdf4":urg?"#fef2f2":"transparent"}}>
+                  <td style={{...C.tdr,fontWeight:urg?600:400,color:done?"#16a34a":urg?"#dc2626":"#1e293b"}}>{done?"\u2705 ":urg?"\u26a0\ufe0f ":""}{p.name}</td>
+                  <td style={{...C.tdr,textAlign:"right"}}>{p.type==="monthly"?EUR(p.amount)+"/m":EUR(p.amount)}</td>
+                  <td style={{...C.tdr,textAlign:"right",color:sv>0?"#16a34a":"#94a3b8"}}>{p.type==="dated"?EUR(sv):"\u2014"}</td>
+                  <td style={{...C.tdr,textAlign:"right",color:"#94a3b8",fontSize:12}}>{p.type==="monthly"?"Mensual":`${MN[p.month-1]} ${p.year}`}</td>
+                  <td style={{...C.tdr,textAlign:"right",color:urg?"#dc2626":"#94a3b8",fontSize:12}}>{m??"-"}</td>
+                  <td style={{...C.tdr,textAlign:"right",fontWeight:600,color:done?"#16a34a":urg?"#dc2626":"#2563EB"}}>{done?"\u2014":EUR(need)}</td>
+                  <td style={{...C.tdr,textAlign:"right",color:"#94a3b8",fontSize:12}}>{done?"\u2014":`${share}%`}</td>
+                </tr>})}
+              <tr><td style={{...C.tdr,fontWeight:700,borderTop:"2px solid #e5e7eb"}} colSpan={5}>TOTAL/MES</td><td style={{...C.tdr,textAlign:"right",fontWeight:700,color:"#2563EB",borderTop:"2px solid #e5e7eb"}}>{EUR(tPM)}</td><td style={{...C.tdr,textAlign:"right",fontWeight:700,borderTop:"2px solid #e5e7eb"}}>100%</td></tr>
+            </tbody></table>
+          </div>
+        </>}
+
+        {/* INVERSIONES */}
+        {tab==="inv"&&<>
+          <div style={C.card}>
+            <div style={C.title}>Trade Republic</div>
+            {(()=>{const pp=trTI>0?((trPnl/trTI)*100).toFixed(1):"0.0";return<div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,marginBottom:16}}>
+              <StatBox label="Invertido" value={EUR(trTI)} color="#2563EB" accent="#eff6ff"/><StatBox label="Valor" value={EUR(data.investments.tradeRepublic.currentValue)} color="#1e293b" accent="#f8fafc"/><StatBox label="G/P" value={`${EUR(trPnl)} (${pp}%)`} color={trPnl>=0?"#16a34a":"#dc2626"} accent={trPnl>=0?"#f0fdf4":"#fef2f2"}/></div>})()}
+            {data.investments.tradeRepublic.purchases.length>0&&<table style={{width:"100%",borderCollapse:"collapse",marginBottom:12}}><thead><tr><th style={C.thr}>Fecha</th><th style={C.thr}>Tipo</th><th style={C.thr}>Activo</th><th style={{...C.thr,textAlign:"right"}}>Cant</th><th style={{...C.thr,textAlign:"right"}}>\u20ac/u</th><th style={{...C.thr,textAlign:"right"}}>Total</th><th style={{...C.thr,width:25}}></th></tr></thead><tbody>
+              {data.investments.tradeRepublic.purchases.map(p=><tr key={p.id}><td style={C.tdr}>{p.date}</td><td style={C.tdr}><span style={{padding:"2px 6px",borderRadius:4,fontSize:10,fontWeight:600,background:p.type==="ETF"?"#eff6ff":"#f5f3ff",color:p.type==="ETF"?"#2563EB":"#7c3aed"}}>{p.type}</span></td><td style={C.tdr}>{p.name}</td><td style={{...C.tdr,textAlign:"right"}}>{p.quantity}</td><td style={{...C.tdr,textAlign:"right"}}>{EUR(p.pricePerUnit)}</td><td style={{...C.tdr,textAlign:"right",fontWeight:600}}>{EUR(p.quantity*p.pricePerUnit)}</td><td style={{...C.tdr,textAlign:"center"}}><span style={{cursor:"pointer"}} onClick={()=>{save({...data,investments:{...data.investments,tradeRepublic:{...data.investments.tradeRepublic,purchases:data.investments.tradeRepublic.purchases.filter(x=>x.id!==p.id)}}});sT("\ud83d\uddd1")}}>&#128465;</span></td></tr>)}
+            </tbody></table>}
+            <div style={{padding:12,background:"#f8fafc",borderRadius:8,marginBottom:12}}>
+              <div style={{fontSize:12,fontWeight:600,marginBottom:8}}>Nueva compra</div>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:8}}>
+                <div><label style={C.lbl}>Fecha</label><input style={C.inp} type="date" value={trDate} onChange={e=>setTrDate(e.target.value)}/></div>
+                <div><label style={C.lbl}>Tipo</label><select style={sel} value={trType} onChange={e=>setTrType(e.target.value)}><option>ETF</option><option>Acci\u00f3n</option></select></div>
+                <div><label style={C.lbl}>Activo</label><input style={C.inp} placeholder="Vanguard..." value={trName} onChange={e=>setTrName(e.target.value)}/></div>
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr auto",gap:8,alignItems:"end"}}>
+                <div><label style={C.lbl}>Cantidad</label><input style={C.inp} type="number" step="0.01" value={trQty} onChange={e=>setTrQty(e.target.value)}/></div>
+                <div><label style={C.lbl}>\u20ac/unidad</label><input style={C.inp} type="number" step="0.01" value={trPrice} onChange={e=>setTrPrice(e.target.value)}/></div>
+                <button style={bt()} onClick={()=>{const q=parseFloat(trQty),p=parseFloat(trPrice);if(!trName||!q||!p)return;save({...data,investments:{...data.investments,tradeRepublic:{...data.investments.tradeRepublic,purchases:[...data.investments.tradeRepublic.purchases,{id:uid(),date:trDate||new Date().toLocaleDateString("es-ES"),type:trType,name:trName,quantity:q,pricePerUnit:p}]}}});setTrDate("");setTrName("");setTrQty("");setTrPrice("");sT("\u2705")}}>+</button>
+              </div>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"2fr auto",gap:8,alignItems:"end"}}>
+              <div><label style={C.lbl}>Valor actual cartera \u20ac</label><input style={C.inp} type="number" value={trVal} onChange={e=>setTrVal(e.target.value)}/></div>
+              <button style={bt("#16a34a")} onClick={()=>{const v=parseFloat(trVal);if(isNaN(v))return;save({...data,investments:{...data.investments,tradeRepublic:{...data.investments.tradeRepublic,currentValue:v}}});setTrVal("");sT("\u2705")}}>OK</button>
+            </div>
+          </div>
+          <div style={C.card}>
+            <div style={C.title}>Oro F\u00edsico <span style={{fontWeight:400,color:"#94a3b8",fontSize:12}}>&mdash; {goldGT.toFixed(2)}g</span></div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,marginBottom:16}}>
+              <StatBox label="Invertido" value={EUR(goldCT)} color="#d97706" accent="#fffbeb"/><StatBox label="Valor" value={goldCV>0?EUR(goldCV):"\u2014"} color="#1e293b" accent="#f8fafc"/><StatBox label="G/P" value={goldCV>0?EUR(goldPnl):"\u2014"} color={goldPnl>=0?"#16a34a":"#dc2626"} accent={goldPnl>=0?"#f0fdf4":"#fef2f2"}/></div>
+            <div style={{padding:10,background:"#fffbeb",borderRadius:8,marginBottom:12,display:"grid",gridTemplateColumns:"2fr auto",gap:8,alignItems:"end"}}>
+              <div><label style={C.lbl}>Precio \u20ac/g</label><input style={C.inp} type="number" step="0.01" value={gCur} onChange={e=>setGCur(e.target.value)}/></div>
+              <button style={bt("#d97706")} onClick={()=>{const p=parseFloat(gCur);if(!p)return;save({...data,investments:{...data.investments,gold:{...data.investments.gold,currentPricePerGram:p}}});setGCur("");sT("\u2705")}}>OK</button>
+            </div>
+            {data.investments.gold.purchases.length>0&&<table style={{width:"100%",borderCollapse:"collapse",marginBottom:12}}><thead><tr><th style={C.thr}>Fecha</th><th style={C.thr}>Marca</th><th style={{...C.thr,textAlign:"right"}}>g</th><th style={{...C.thr,textAlign:"right"}}>Mercado</th><th style={{...C.thr,textAlign:"right"}}>Pagu\u00e9</th><th style={{...C.thr,width:25}}></th></tr></thead><tbody>
+              {data.investments.gold.purchases.map(g=><tr key={g.id}><td style={C.tdr}>{g.date}</td><td style={{...C.tdr,color:"#94a3b8",fontSize:12}}>{g.brand||"\u2014"}</td><td style={{...C.tdr,textAlign:"right"}}>{g.grams}g</td><td style={{...C.tdr,textAlign:"right",fontSize:12}}>{EUR(g.marketPrice)}/g</td><td style={{...C.tdr,textAlign:"right",fontWeight:600}}>{EUR(g.paidTotal)}</td><td style={{...C.tdr,textAlign:"center"}}><span style={{cursor:"pointer"}} onClick={()=>{save({...data,investments:{...data.investments,gold:{...data.investments.gold,purchases:data.investments.gold.purchases.filter(x=>x.id!==g.id)}}});sT("\ud83d\uddd1")}}>&#128465;</span></td></tr>)}
+            </tbody></table>}
+            <div style={{padding:12,background:"#f8fafc",borderRadius:8}}>
+              <div style={{fontSize:12,fontWeight:600,marginBottom:8}}>Nueva compra</div>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:8}}>
+                <div><label style={C.lbl}>Fecha</label><input style={C.inp} type="date" value={gDate} onChange={e=>setGDate(e.target.value)}/></div>
+                <div><label style={C.lbl}>Gramos</label><input style={C.inp} type="number" step="0.01" value={gGrams} onChange={e=>setGGrams(e.target.value)}/></div>
+                <div><label style={C.lbl}>Mercado \u20ac/g</label><input style={C.inp} type="number" step="0.01" value={gMarket} onChange={e=>setGMarket(e.target.value)}/></div>
+              </div>
+              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr auto",gap:8,alignItems:"end"}}>
+                <div><label style={C.lbl}>Total pagado \u20ac</label><input style={C.inp} type="number" value={gPaid} onChange={e=>setGPaid(e.target.value)}/></div>
+                <div><label style={C.lbl}>Marca</label><input style={C.inp} placeholder="Valcambi..." value={gBrand} onChange={e=>setGBrand(e.target.value)}/></div>
+                <button style={bt("#d97706")} onClick={()=>{const gr=parseFloat(gGrams),pd=parseFloat(gPaid);if(!gr||!pd)return;save({...data,investments:{...data.investments,gold:{...data.investments.gold,purchases:[...data.investments.gold.purchases,{id:uid(),date:gDate||new Date().toLocaleDateString("es-ES"),grams:gr,marketPrice:parseFloat(gMarket)||0,paidTotal:pd,brand:gBrand||""}]}}});setGDate("");setGGrams("");setGMarket("");setGPaid("");setGBrand("");sT("\u2705")}}>+</button>
+              </div>
+            </div>
+          </div>
+          <div style={C.card}><div style={C.title}>Patrimonio</div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr 1fr",gap:8,marginBottom:12}}>
+              <StatBox label="Trade Rep." value={EUR(data.investments.tradeRepublic.currentValue)} color="#2563EB" accent="#eff6ff"/>
+              <StatBox label="Oro" value={goldCV>0?EUR(goldCV):EUR(goldCT)} color="#d97706" accent="#fffbeb"/>
+              <StatBox label="Metas" value={EUR(data.goals.reduce((s,g)=>s+g.saved,0))} color="#16a34a" accent="#f0fdf4"/>
+              <StatBox label="Cuentas" value={EUR(Object.values(data.accounts).reduce((s,a)=>s+a.balance,0))} color="#7c3aed" accent="#f5f3ff"/>
+            </div>
+            <div style={{padding:16,background:"#f8fafc",borderRadius:12,textAlign:"center",border:"2px solid #e5e7eb"}}>
+              <div style={{fontSize:10,color:"#94a3b8",textTransform:"uppercase",letterSpacing:2}}>Total</div>
+              <div style={{fontSize:30,fontWeight:700}}>{EUR(patrimonio)}</div>
+            </div>
+          </div>
+        </>}
+
+        {/* DEUDAS */}
+        {tab==="deudas"&&<>
+          <div style={C.card}><div style={C.title}>Resumen <span style={{fontWeight:400,color:"#94a3b8",fontSize:12}}>&mdash; {EUR(tDR)} &middot; {EUR(tDC)}/mes</span></div>
+            <Bar value={data.debts.reduce((s,d)=>s+d.paid,0)} max={data.debts.reduce((s,d)=>s+d.capitalInicial,0)} color="#2563EB" label="Progreso"/></div>
+          {data.debts.map(d=>{const r=d.capitalInicial-d.paid;const m=d.monthly>0?Math.ceil(r/d.monthly):0;return<div key={d.id} style={C.card}>
+            <div style={{display:"flex",justifyContent:"space-between",marginBottom:10}}><span style={{fontWeight:700,fontSize:16}}>{d.name}</span><span style={{cursor:"pointer",opacity:0.3}} onClick={()=>{if(confirm("Eliminar?")){save({...data,debts:data.debts.filter(x=>x.id!==d.id)});sT("\ud83d\uddd1")}}}>&#128465;</span></div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr 1fr",gap:8,marginBottom:10}}>
+              <StatBox label="Capital" value={EUR(d.capitalInicial)} accent="#f8fafc"/><StatBox label="Pagado" value={EUR(d.paid)} color="#16a34a" accent="#f0fdf4"/>
+              <StatBox label="Pend." value={EUR(r)} color="#dc2626" accent="#fef2f2"/><StatBox label="Cuota" value={EUR(d.monthly+(d.seguroMonto||0))} accent="#f8fafc"/>
+            </div><Bar value={d.paid} max={d.capitalInicial} color="#16a34a" label={`~${m} meses`}/>
+            {(d.tin>0||d.tae>0)&&<div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginTop:8}}><div style={{fontSize:12,color:"#64748b"}}>TIN: <strong>{d.tin}%</strong></div><div style={{fontSize:12,color:"#64748b"}}>TAE: <strong>{d.tae}%</strong></div><div style={{fontSize:12,color:"#64748b"}}>Inicio: <strong>{d.fechaInicio}</strong></div></div>}
+          </div>})}
+          <div style={C.card}><div style={C.title}>Nueva Deuda</div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8}}>
+              {[["Nombre","name",""],["Capital \u20ac","capital","number"],["TIN %","tin","number"],["TAE %","tae","number"],["Plazo (meses)","plazo","number"],["Inicio","fecha",""],["Cuota \u20ac (vac\u00edo=auto)","cuota","number"],["Seguro","seguro",""],["Seguro \u20ac/mes","seguroMonto","number"]].map(([l,k,t])=><div key={k}><label style={C.lbl}>{l}</label><input style={C.inp} type={t||"text"} value={ndF[k]} onChange={e=>setNdF({...ndF,[k]:e.target.value})}/></div>)}
+            </div>
+            <div style={{marginTop:10,textAlign:"right"}}><button style={bt("#dc2626")} onClick={()=>{const cap=parseFloat(ndF.capital);if(!ndF.name||!cap)return sT("Faltan datos");const tin=parseFloat(ndF.tin)||0;const pl=parseInt(ndF.plazo)||24;let cu=parseFloat(ndF.cuota);if(!cu&&tin>0){const r=tin/100/12;cu=Math.round(cap*(r*Math.pow(1+r,pl))/(Math.pow(1+r,pl)-1)*100)/100}else if(!cu)cu=Math.round(cap/pl*100)/100;save({...data,debts:[...data.debts,{id:uid(),name:ndF.name,capitalInicial:cap,monthly:cu,paid:0,tin,tae:parseFloat(ndF.tae)||0,plazoMeses:pl,fechaInicio:ndF.fecha||"2026-04",seguro:ndF.seguro||"",seguroMonto:parseFloat(ndF.seguroMonto)||0}]});setNdF({name:"",capital:"",tin:"",tae:"",plazo:"",fecha:"",cuota:"",seguro:"",seguroMonto:""});sT("\u2705")}}>Agregar</button></div>
+          </div>
+        </>}
+
+        {/* CUENTAS */}
+        {tab==="cuentas"&&<>
+          <div style={C.card}><div style={C.title}>Saldos</div>
+            {Object.entries(data.accounts).map(([k,a])=><div key={k} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"12px 14px",background:k==="impuestos"?"#fef2f2":"#f8fafc",borderRadius:10,marginBottom:6,border:k==="impuestos"?"1px solid #fecaca":"1px solid #e5e7eb"}}>
+              <div style={{flex:1}}><div style={{fontWeight:600,fontSize:13}}>{a.icon} {a.name} {k==="impuestos"&&<span style={{fontSize:10,color:"#dc2626",fontWeight:700}}>{"\ud83d\udd12"} INTOCABLE</span>}</div><div style={{fontSize:11,color:"#94a3b8",marginTop:2}}>{a.desc}</div></div>
+              <div style={{fontWeight:700,fontSize:16,color:a.balance>0?"#16a34a":"#94a3b8",minWidth:100,textAlign:"right"}}>{EUR(a.balance)}</div>
+            </div>)}
+            <div style={{marginTop:8,padding:10,background:"#f0fdf4",borderRadius:8,textAlign:"center"}}>
+              <span style={{fontSize:12,color:"#16a34a",fontWeight:600}}>Total: {EUR(Object.values(data.accounts).reduce((s,a)=>s+a.balance,0))}</span>
+            </div>
+          </div>
+          <div style={C.card}>
+            <div style={C.title}>Transferencia</div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:10}}>
+              <div><label style={C.lbl}>De</label><select style={sel} value={txFrom} onChange={e=>setTxFrom(e.target.value)}>{Object.entries(data.accounts).map(([k,a])=><option key={k} value={k}>{a.icon} {a.name}</option>)}</select></div>
+              <div><label style={C.lbl}>A</label><select style={sel} value={txTo} onChange={e=>setTxTo(e.target.value)}>{Object.entries(data.accounts).map(([k,a])=><option key={k} value={k}>{a.icon} {a.name}</option>)}</select></div>
+            </div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr auto",gap:10,alignItems:"end"}}>
+              <div><label style={C.lbl}>Monto \u20ac</label><input style={C.inp} type="number" placeholder="0.00" value={txAmt} onChange={e=>setTxAmt(e.target.value)}/></div>
+              <div><label style={C.lbl}>Nota</label><input style={C.inp} placeholder="N\u00f3mina..." value={txNote} onChange={e=>setTxNote(e.target.value)}/></div>
+              <button style={bt("#0891b2")} onClick={()=>{
+                const a=parseFloat(txAmt);if(!a||txFrom===txTo)return sT("Verifica datos");
+                save({...data,accounts:{...data.accounts,[txFrom]:{...data.accounts[txFrom],balance:data.accounts[txFrom].balance-a},[txTo]:{...data.accounts[txTo],balance:data.accounts[txTo].balance+a}},transfers:[...(data.transfers||[]),{id:uid(),from:txFrom,to:txTo,amount:a,note:txNote||"",date:new Date().toLocaleDateString("es-ES")}]});
+                setTxAmt("");setTxNote("");sT(`\u2705 ${EUR(a)} transferido`);
+              }}>Transferir</button>
+            </div>
+          </div>
+          {data.transfers?.length>0&&<div style={C.card}>
+            <div style={C.title}>Historial</div>
+            <table style={{width:"100%",borderCollapse:"collapse"}}>
+              <thead><tr><th style={C.thr}>Fecha</th><th style={C.thr}>De &rarr; A</th><th style={{...C.thr,textAlign:"right"}}>Monto</th><th style={C.thr}>Nota</th></tr></thead>
+              <tbody>{[...data.transfers].reverse().slice(0,20).map(tx=><tr key={tx.id}>
+                <td style={C.tdr}>{tx.date}</td>
+                <td style={C.tdr}>{data.accounts[tx.from]?.icon}&rarr;{data.accounts[tx.to]?.icon} {data.accounts[tx.to]?.name}</td>
+                <td style={{...C.tdr,textAlign:"right",fontWeight:600}}>{EUR(tx.amount)}</td>
+                <td style={{...C.tdr,color:"#94a3b8",fontSize:12}}>{tx.note}</td>
+              </tr>)}</tbody>
+            </table>
+          </div>}
+        </>}
+      </div>
+      {toast&&<div style={{position:"fixed",bottom:30,left:"50%",transform:"translateX(-50%)",background:"#2563EB",color:"#fff",padding:"12px 24px",borderRadius:10,fontWeight:600,fontSize:14,zIndex:100,boxShadow:"0 4px 20px rgba(37,99,235,0.3)"}}>{toast}</div>}
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
