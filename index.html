@@ -12,7 +12,39 @@
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
   <style>*{margin:0;padding:0;box-sizing:border-box}body{background:#fafbfc}input:focus,select:focus{border-color:#2563EB!important;box-shadow:0 0 0 3px rgba(37,99,235,.1)}button:hover{opacity:.9}::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}</style>
-  <script>window.storage={async get(k){const v=localStorage.getItem(k);return v?{value:v}:null},async set(k,v){localStorage.setItem(k,v)}}</script>
+  <script>
+    const SUPA_URL="https://zxsoosedjefwernjaeon.supabase.co";
+    const SUPA_KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp4c29vc2VkamVmd2VybmphZW9uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwODQ3ODQsImV4cCI6MjA5MDY2MDc4NH0.sFPL5-sR11XrI2BNMFM26f1fT3z9cExQ3Tgru2qyahs";
+    const supaFetch=async(method,body)=>{
+      const opts={method,headers:{"apikey":SUPA_KEY,"Authorization":"Bearer "+SUPA_KEY,"Content-Type":"application/json","Prefer":method==="PATCH"?"return=minimal":"return=representation"}};
+      if(body)opts.body=JSON.stringify(body);
+      return fetch(SUPA_URL+"/rest/v1/finanzas_data?id=eq.ramses-v10",opts);
+    };
+    window.storage={
+      async get(k){
+        try{
+          const r=await supaFetch("GET");
+          const rows=await r.json();
+          if(rows&&rows.length>0&&rows[0].data){
+            const val=JSON.stringify(rows[0].data);
+            localStorage.setItem(k,val);
+            return{value:val};
+          }
+        }catch(e){console.warn("Supabase read failed, using localStorage",e)}
+        const v=localStorage.getItem(k);return v?{value:v}:null;
+      },
+      async set(k,v){
+        localStorage.setItem(k,v);
+        try{
+          const data=JSON.parse(v);
+          const r=await supaFetch("PATCH",{data,updated_at:new Date().toISOString()});
+          if(r.status===404||r.status===406){
+            await fetch(SUPA_URL+"/rest/v1/finanzas_data",{method:"POST",headers:{"apikey":SUPA_KEY,"Authorization":"Bearer "+SUPA_KEY,"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({id:"ramses-v10",data,updated_at:new Date().toISOString()})});
+          }
+        }catch(e){console.warn("Supabase write failed",e)}
+      }
+    };
+  </script>
 </head>
 <body>
 <div id="root"></div>
