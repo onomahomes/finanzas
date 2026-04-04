@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Control Financiero v9</title>
+  <title>Control Financiero v10</title>
+  <link rel="manifest" href="data:application/json,%7B%22name%22%3A%22Control%20Financiero%22%2C%22short_name%22%3A%22Finanzas%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23fafbfc%22%2C%22theme_color%22%3A%22%232563EB%22%7D"/>
+  <meta name="theme-color" content="#2563EB"/>
+  <meta name="apple-mobile-web-app-capable" content="yes"/>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
   <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
@@ -52,29 +56,29 @@ const INIT={
     {id:"f18",name:"Balonmano Ash",amount:20},{id:"f19",name:"Colegio Isis",amount:699},{id:"f20",name:"P\u00e1del y Patinaje",amount:55},
   ],
   provisions:[
-    {id:"p1",name:"Casa Q1",amount:300,month:4,year:2026,type:"dated",saved:0},
-    {id:"p2",name:"Inscripci\u00f3n Colegio",amount:400,month:5,year:2026,type:"dated",saved:0},
-    {id:"p3",name:"Ropa Verano",amount:1100,month:5,year:2026,type:"dated",saved:0},
-    {id:"p4",name:"Casa Q2",amount:300,month:7,year:2026,type:"dated",saved:0},
-    {id:"p5",name:"Cumple Ramses",amount:800,month:7,year:2026,type:"dated",saved:0},
-    {id:"p6",name:"Ropa Invierno",amount:1100,month:9,year:2026,type:"dated",saved:0},
-    {id:"p7",name:"Casa Q3",amount:300,month:10,year:2026,type:"dated",saved:0},
-    {id:"p8",name:"Cumple Mine",amount:800,month:11,year:2026,type:"dated",saved:0},
-    {id:"p9",name:"Regalos Ni\u00f1as Navidad",amount:900,month:11,year:2026,type:"dated",saved:0},
-    {id:"p10",name:"Regalos Familia Navidad",amount:500,month:11,year:2026,type:"dated",saved:0},
-    {id:"p11",name:"Cumple Hija 3",amount:500,month:12,year:2026,type:"dated",saved:0},
-    {id:"p12",name:"Ropa Cierre A\u00f1o",amount:1100,month:12,year:2026,type:"dated",saved:0},
-    {id:"p13",name:"Nochebuena",amount:200,month:12,year:2026,type:"dated",saved:0},
-    {id:"p14",name:"Fin de A\u00f1o",amount:300,month:12,year:2026,type:"dated",saved:0},
-    {id:"p15",name:"Viaje Anual",amount:5000,month:12,year:2026,type:"dated",saved:0},
-    {id:"p16",name:"Casa Q4",amount:300,month:1,year:2027,type:"dated",saved:0},
-    {id:"p17",name:"Quincea\u00f1os",amount:3000,month:1,year:2027,type:"dated",saved:0},
-    {id:"p18",name:"Salidas",amount:400,month:0,year:0,type:"monthly",saved:0},
-    {id:"p19",name:"Cumple Familiares",amount:67,month:0,year:0,type:"monthly",saved:0},
-    {id:"p20",name:"Fondo Emergencia",amount:14200,month:12,year:2026,type:"dated",saved:0},
-    {id:"p21",name:"Entrada Coche",amount:12000,month:1,year:2027,type:"dated",saved:0},
+    {id:"p1",name:"Casa Q1",amount:300,month:4,year:2026,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p2",name:"Inscripci\u00f3n Colegio",amount:400,month:5,year:2026,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p3",name:"Ropa Verano",amount:1100,month:5,year:2026,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p4",name:"Casa Q2",amount:300,month:7,year:2026,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p5",name:"Cumple Ramses",amount:800,month:7,year:2026,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p6",name:"Ropa Invierno",amount:1100,month:9,year:2026,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p7",name:"Casa Q3",amount:300,month:10,year:2026,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p8",name:"Cumple Mine",amount:800,month:11,year:2026,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p9",name:"Regalos Ni\u00f1as Navidad",amount:900,month:11,year:2026,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p10",name:"Regalos Familia Navidad",amount:500,month:11,year:2026,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p11",name:"Cumple Hija 3",amount:500,month:12,year:2026,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p12",name:"Ropa Cierre A\u00f1o",amount:1100,month:12,year:2026,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p13",name:"Nochebuena",amount:200,month:12,year:2026,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p14",name:"Fin de A\u00f1o",amount:300,month:12,year:2026,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p15",name:"Viaje Anual",amount:5000,month:12,year:2026,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p16",name:"Casa Q4",amount:300,month:1,year:2027,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p17",name:"Quincea\u00f1os",amount:3000,month:1,year:2027,type:"dated",saved:0,dest:"provRemunerada"},
+    {id:"p18",name:"Salidas",amount:400,month:0,year:0,type:"monthly",saved:0,dest:"conjunta"},
+    {id:"p19",name:"Cumple Familiares",amount:67,month:0,year:0,type:"monthly",saved:0,dest:"provRemunerada"},
+    {id:"p20",name:"Fondo Emergencia",amount:14200,month:12,year:2026,type:"dated",saved:0,dest:"emergencias"},
+    {id:"p21",name:"Entrada Coche",amount:12000,month:1,year:2027,type:"dated",saved:0,dest:"metaCoche"},
   ],
-  taxConfig:{ramsesPct:12,minePct:5},
+  taxConfig:{ramsesPct:12,minePct:5,invPct:10},
   investments:{tradeRepublic:{purchases:[],currentValue:0},gold:{purchases:[],currentPricePerGram:0}},
   monthlyData:{},transfers:[],
 };
@@ -94,7 +98,7 @@ function App(){
   const[data,setData]=useState(null);const[loading,setLoading]=useState(true);const[tab,setTab]=useState("resumen");
   const[sm,setSm]=useState(new Date().getMonth());const[sy,setSy]=useState(new Date().getFullYear());
   const[toast,setToast]=useState(null);
-  const[incSrc,setIncSrc]=useState("");const[incCustom,setIncCustom]=useState("");const[incConcept,setIncConcept]=useState("");const[incConceptCustom,setIncConceptCustom]=useState("");const[incAmt,setIncAmt]=useState("");
+  const[incSrc,setIncSrc]=useState("");const[incCustom,setIncCustom]=useState("");const[incConcept,setIncConcept]=useState("");const[incConceptCustom,setIncConceptCustom]=useState("");const[incAmt,setIncAmt]=useState("");const[incReceipt,setIncReceipt]=useState(null);
   const[varName,setVarName]=useState("");const[varAmt,setVarAmt]=useState("");
   const[goalAmt,setGoalAmt]=useState("");const[goalId,setGoalId]=useState("coche");
   const[newFN,setNewFN]=useState("");const[newFA,setNewFA]=useState("");
@@ -105,29 +109,38 @@ function App(){
 
   const sT=m=>{setToast(m);setTimeout(()=>setToast(null),2500)};
   const mk=`${sy}-${String(sm+1).padStart(2,'0')}`;
+  const fileRef=useRef();
 
-  useEffect(()=>{(async()=>{try{const r=await window.storage.get("ramses-v9");if(r?.value)setData(JSON.parse(r.value));else{setData(INIT);await window.storage.set("ramses-v9",JSON.stringify(INIT))}}catch{setData(INIT)}setLoading(false)})()},[]);
-  const save=async d=>{setData(d);try{await window.storage.set("ramses-v9",JSON.stringify(d))}catch{}};
-  const getMd=()=>data?.monthlyData?.[mk]||{incomes:[],varExpenses:[],fixedPaid:{},debtsPaid:{},planConfirmed:{}};
+  useEffect(()=>{(async()=>{try{const r=await window.storage.get("ramses-v10");if(r?.value)setData(JSON.parse(r.value));else{setData(INIT);await window.storage.set("ramses-v10",JSON.stringify(INIT))}}catch{setData(INIT)}setLoading(false)})()},[]);
+  const save=async d=>{setData(d);try{await window.storage.set("ramses-v10",JSON.stringify(d))}catch{}};
+  const getMd=()=>data?.monthlyData?.[mk]||{incomes:[],varExpenses:[],fixedPaid:{},debtsPaid:{},planConfirmed:{},receipts:{}};
   const setMd=md=>save({...data,monthlyData:{...data.monthlyData,[mk]:md}});
 
   if(loading||!data)return<div style={{fontFamily:"'DM Sans',sans-serif",background:"#fafbfc",minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center"}}><div style={{fontSize:22,fontWeight:600,color:"#2563EB"}}>Cargando...</div></div>;
 
-  const sw=inWin(sm,sy);const pa=isPast(sm,sy);const md=getMd();
+  const sw=inWin(sm,sy);const md=getMd();const pa=isPast(sm,sy);
   const tF=data.fixedExpenses.reduce((s,e)=>s+e.amount,0);
   const tDC=data.debts.reduce((s,d)=>s+d.monthly+(d.seguroMonto||0),0);
   const tDR=data.debts.reduce((s,d)=>s+(d.capitalInicial-d.paid),0);
 
-  const getProvNeed=p=>{if(p.type==="monthly")return p.amount;const remaining=Math.max(0,p.amount-(p.saved||0));if(remaining<=0)return 0;return Math.round(remaining/mUntil(p.month,p.year)*100)/100};
+  const getPN=p=>{if(p.type==="monthly")return p.amount;const r=Math.max(0,p.amount-(p.saved||0));if(r<=0)return 0;return Math.round(r/mUntil(p.month,p.year)*100)/100};
   const provSorted=[...data.provisions].sort((a,b)=>{if(a.type==="monthly"&&b.type==="monthly")return 0;if(a.type==="monthly")return 1;if(b.type==="monthly")return-1;return(a.year*12+a.month)-(b.year*12+b.month)});
-  const monthlyProvs=data.provisions.filter(p=>p.type==="monthly");
-  const datedProvs=data.provisions.filter(p=>p.type==="dated"&&(p.amount-(p.saved||0))>0);
-  const totalMonthlyFixed=monthlyProvs.reduce((s,p)=>s+p.amount,0);
-  const totalDatedNeed=datedProvs.reduce((s,p)=>s+getProvNeed(p),0);
-  const tPM=totalMonthlyFixed+totalDatedNeed;
+  const monthlyP=data.provisions.filter(p=>p.type==="monthly");
+  const datedP=data.provisions.filter(p=>p.type==="dated"&&(p.amount-(p.saved||0))>0);
+  const tMF=monthlyP.reduce((s,p)=>s+p.amount,0);
+  const tDN=datedP.reduce((s,p)=>s+getPN(p),0);
+  const tPM=tMF+tDN;
 
   const tI=md.incomes?.reduce((s,i)=>s+i.amount,0)||0;
   const tV=md.varExpenses?.reduce((s,e)=>s+e.amount,0)||0;
+
+  const incBySource={};
+  (md.incomes||[]).forEach(i=>{
+    let acct="persRam";
+    if(i.source==="Ramses Fijo"||i.source==="Ramses Variable")acct="persRam";
+    else if(i.source==="Mine Fijo"||i.source==="Mine Variable")acct="persMine";
+    incBySource[acct]=(incBySource[acct]||0)+i.amount;
+  });
 
   const ramVar=md.incomes?.filter(i=>i.source==="Ramses Variable").reduce((s,i)=>s+i.amount,0)||0;
   const mineVar=md.incomes?.filter(i=>i.source==="Mine Variable").reduce((s,i)=>s+i.amount,0)||0;
@@ -136,39 +149,74 @@ function App(){
   const totalTax=taxRam+taxMine;
 
   const allFixed=sw?tF+tDC:0;
-  const obligations=totalTax+allFixed+tV+totalMonthlyFixed;
+  const obligations=totalTax+allFixed+tV+tMF;
   const extra=Math.max(0,tI-obligations);
+  const invAmount=Math.round(extra*data.taxConfig.invPct/100*100)/100;
+  const afterInv=extra-invAmount;
+  const toProvisions=tDN>0?Math.min(afterInv,tDN):0;
 
   const calcPlan=()=>{
     if(tI<=0)return[];
     const plan=[];
-    if(totalTax>0)plan.push({id:"tax",label:"\ud83c\udfdb\ufe0f Impuestos",amount:totalTax,detail:`Ram ${EUR(taxRam)} (${data.taxConfig.ramsesPct}%) + Mine ${EUR(taxMine)} (${data.taxConfig.minePct}%)`,dest:"impuestos"});
-    if(allFixed>0)plan.push({id:"conjunta",label:"\ud83d\udd35 Conjunta (Fijos+Deudas)",amount:allFixed,detail:`Fijos ${EUR(tF)} + Deudas ${EUR(tDC)}`,dest:"conjunta"});
-    monthlyProvs.forEach(p=>plan.push({id:`mo-${p.id}`,label:`\ud83d\udccb ${p.name}`,amount:p.amount,detail:"Mensual fijo",dest:"provRemunerada"}));
-    if(extra>0&&totalDatedNeed>0){
-      const toDistribute=Math.min(extra,totalDatedNeed);
-      datedProvs.forEach(p=>{
-        const need=getProvNeed(p);if(need<=0)return;
-        const share=Math.round(toDistribute*(need/totalDatedNeed)*100)/100;
+    const ramTotal=incBySource.persRam||0;const mineTotal=incBySource.persMine||0;
+    const totalHouse=ramTotal+mineTotal;
+    const ramShare=totalHouse>0?ramTotal/totalHouse:0.5;
+    const mineShare=totalHouse>0?mineTotal/totalHouse:0.5;
+    if(taxRam>0)plan.push({id:"tax-ram",label:"\ud83c\udfdb\ufe0f Impuestos Ramses",from:"persRam",to:"impuestos",amount:taxRam,detail:`${data.taxConfig.ramsesPct}% de ${EUR(ramVar)} comisiones`});
+    if(taxMine>0)plan.push({id:"tax-mine",label:"\ud83c\udfdb\ufe0f Impuestos Mine",from:"persMine",to:"impuestos",amount:taxMine,detail:`${data.taxConfig.minePct}% de ${EUR(mineVar)} comisiones`});
+    if(allFixed>0){
+      const ramConj=Math.round(allFixed*ramShare*100)/100;
+      const mineConj=Math.round(allFixed*mineShare*100)/100;
+      if(ramConj>0)plan.push({id:"conj-ram",label:"\ud83d\udd35 Conjunta (Ramses)",from:"persRam",to:"conjunta",amount:ramConj,detail:`Parte Ramses: fijos ${EUR(tF)} + deudas ${EUR(tDC)}`});
+      if(mineConj>0)plan.push({id:"conj-mine",label:"\ud83d\udd35 Conjunta (Mine)",from:"persMine",to:"conjunta",amount:mineConj,detail:"Parte Mine: fijos + deudas"});
+    }
+    monthlyP.forEach(p=>{
+      const ramP=Math.round(p.amount*ramShare*100)/100;
+      const mineP=Math.round(p.amount*mineShare*100)/100;
+      plan.push({id:`mo-${p.id}-r`,label:`\ud83d\udccb ${p.name}`,from:"persRam",to:p.dest||"provRemunerada",amount:ramP,detail:"Parte Ramses"});
+      if(mineP>0)plan.push({id:`mo-${p.id}-m`,label:`\ud83d\udccb ${p.name}`,from:"persMine",to:p.dest||"provRemunerada",amount:mineP,detail:"Parte Mine"});
+    });
+    if(invAmount>0)plan.push({id:"inv-always",label:"\u26ab Inversi\u00f3n (10%)",from:"persRam",to:"invPublic",amount:invAmount,detail:`10% del extra (${EUR(extra)})`});
+    if(afterInv>0&&tDN>0){
+      const distribute=Math.min(afterInv,tDN);
+      const sortedDated=[...datedP].sort((a,b)=>mUntil(a.month,a.year)-mUntil(b.month,b.year));
+      sortedDated.forEach(p=>{
+        const need=getPN(p);if(need<=0)return;
+        const share=Math.round(distribute*(need/tDN)*100)/100;
         const remaining=p.amount-(p.saved||0);
         const actual=Math.min(share,remaining);
-        if(actual>0){const m=mUntil(p.month,p.year);const provPct=Math.round(need/totalDatedNeed*100);plan.push({id:`prov-${p.id}`,label:`\ud83d\udccb ${p.name}`,amount:actual,detail:`${MN[p.month-1]} ${p.year} \u00b7 ${m} meses \u00b7 ${provPct}% del extra`,dest:"provRemunerada",provId:p.id})}
+        if(actual<=0)return;
+        const m=mUntil(p.month,p.year);
+        const provPct=Math.round(need/tDN*100);
+        plan.push({id:`prov-${p.id}`,label:`\ud83d\udccb ${p.name}`,from:"persRam",to:p.dest||"provRemunerada",amount:actual,detail:`${MN[p.month-1]} ${p.year} \u00b7 ${m}m \u00b7 ${provPct}%`,provId:p.id});
       });
-      const remainder=extra-toDistribute;
-      if(remainder>0)plan.push({id:"libre",label:"\ud83d\udc9a Libre",amount:Math.round(remainder*100)/100,detail:"Sobrante despu\u00e9s de todas las provisiones",dest:null});
-    }else if(extra>0&&totalDatedNeed<=0){
-      plan.push({id:"libre",label:"\ud83d\udc9a Libre",amount:extra,detail:"Todas las provisiones cubiertas",dest:null});
+      const leftover=afterInv-distribute;
+      if(leftover>0)plan.push({id:"libre",label:"\ud83d\udc9a Libre",from:null,to:null,amount:Math.round(leftover*100)/100,detail:"Sobrante total"});
+    }else if(afterInv>0){
+      plan.push({id:"libre",label:"\ud83d\udc9a Libre",from:null,to:null,amount:afterInv,detail:"Provisiones cubiertas"});
     }
     return plan;
   };
 
   const confirmItem=(item)=>{
     let nd={...data};
-    if(item.dest){nd={...nd,accounts:{...nd.accounts,[item.dest]:{...nd.accounts[item.dest],balance:nd.accounts[item.dest].balance+item.amount}}}}
-    if(item.provId){nd={...nd,provisions:nd.provisions.map(p=>p.id===item.provId?{...p,saved:(p.saved||0)+item.amount}:p)};if(item.provId==="p21"){nd={...nd,goals:nd.goals.map(g=>g.id==="coche"?{...g,saved:g.saved+item.amount}:g)}}}
+    if(item.to&&nd.accounts[item.to])nd={...nd,accounts:{...nd.accounts,[item.to]:{...nd.accounts[item.to],balance:nd.accounts[item.to].balance+item.amount}}};
+    if(item.from&&nd.accounts[item.from])nd={...nd,accounts:{...nd.accounts,[item.from]:{...nd.accounts[item.from],balance:nd.accounts[item.from].balance-item.amount}}};
+    if(item.provId)nd={...nd,provisions:nd.provisions.map(p=>p.id===item.provId?{...p,saved:(p.saved||0)+item.amount}:p)};
+    if(item.provId==="p21")nd={...nd,goals:nd.goals.map(g=>g.id==="coche"?{...g,saved:g.saved+item.amount}:g)};
     const newMd={...md,planConfirmed:{...md.planConfirmed,[item.id]:true}};
     save({...nd,monthlyData:{...nd.monthlyData,[mk]:newMd}});
     sT(`\u2705 ${EUR(item.amount)} \u2192 ${item.label}`);
+  };
+
+  const handleReceipt=(itemId,file)=>{
+    if(!file)return;
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const newMd={...md,receipts:{...md.receipts,[itemId]:{name:file.name,data:e.target.result,date:new Date().toLocaleDateString("es-ES")}}};
+      setMd(newMd);sT("\ud83d\udcce Comprobante guardado");
+    };
+    reader.readAsDataURL(file);
   };
 
   const toggleDP=did=>{const w=md.debtsPaid?.[did]||false;const d=data.debts.find(x=>x.id===did);if(!d)return;const a=d.monthly+(d.seguroMonto||0);save({...data,debts:data.debts.map(x=>x.id!==did?x:{...x,paid:w?Math.max(0,x.paid-a):Math.min(x.capitalInicial,x.paid+a)}),monthlyData:{...data.monthlyData,[mk]:{...md,debtsPaid:{...md.debtsPaid,[did]:!w}}}});sT(w?"Revertido":`\u2705 ${d.name}`)};
@@ -182,7 +230,6 @@ function App(){
   const patrimonio=data.investments.tradeRepublic.currentValue+goldCV+data.goals.reduce((s,g)=>s+g.saved,0)+Object.values(data.accounts).reduce((s,a)=>s+a.balance,0);
 
   const plan=calcPlan();
-  const planTotal=plan.reduce((s,p)=>s+p.amount,0);
 
   const C={card:{background:"#fff",borderRadius:14,padding:20,border:"1px solid #e5e7eb",marginBottom:14,boxShadow:"0 1px 3px rgba(0,0,0,0.04)"},title:{fontSize:14,color:"#1e293b",fontWeight:700,marginBottom:14,display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"},inp:{background:"#f8fafc",border:"1px solid #e2e8f0",borderRadius:8,padding:"9px 12px",color:"#1e293b",fontSize:13,width:"100%",outline:"none",fontFamily:"'DM Sans',sans-serif",boxSizing:"border-box"},lbl:{fontSize:11,color:"#94a3b8",display:"block",marginBottom:4,fontWeight:500},thr:{textAlign:"left",padding:"8px 12px",fontSize:11,color:"#94a3b8",textTransform:"uppercase",letterSpacing:.5,borderBottom:"2px solid #f1f5f9",fontWeight:600},tdr:{padding:"10px 12px",fontSize:13,color:"#1e293b",borderBottom:"1px solid #f8fafc"}};
   const sel={...C.inp,appearance:"auto"};
@@ -203,10 +250,8 @@ function App(){
         </div>
         {["resumen","entrada","mes"].includes(tab)&&<MNav/>}
 
-        {/* RESUMEN */}
         {tab==="resumen"&&<>
-          {pa&&!md.incomes?.length&&<div style={{textAlign:"center",padding:10,background:"#f1f5f9",borderRadius:8,fontSize:12,color:"#94a3b8",marginBottom:14}}>Sin registros</div>}
-          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(155px,1fr))",gap:10,marginBottom:14}}>
+          <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:10,marginBottom:14}}>
             <StatBox label="Fijos/mes" value={sw?EUR(tF):"\u2014"} color="#dc2626" accent="#fef2f2"/>
             <StatBox label="Deudas/mes" value={EUR(tDC)} color="#d97706" accent="#fffbeb"/>
             <StatBox label="Previsiones/mes" value={EUR(tPM)} color="#7c3aed" accent="#f5f3ff"/>
@@ -220,27 +265,37 @@ function App(){
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr 1fr",gap:8,marginBottom:14}}>
                 <StatBox label="Ingresos" value={EUR(tI)} color="#16a34a" accent="#f0fdf4"/>
                 <StatBox label="Impuestos" value={EUR(totalTax)} color="#1e293b" accent="#f1f5f9"/>
-                <StatBox label="Obligaciones" value={EUR(allFixed+tV+totalMonthlyFixed)} color="#dc2626" accent="#fef2f2"/>
-                <StatBox label="Extra a distribuir" value={EUR(extra)} color={extra>0?"#2563EB":"#dc2626"} accent={extra>0?"#eff6ff":"#fef2f2"}/>
+                <StatBox label="Obligaciones" value={EUR(allFixed+tV+tMF)} color="#dc2626" accent="#fef2f2"/>
+                <StatBox label="Extra" value={EUR(extra)} sub={`${EUR(invAmount)} inv \u00b7 ${EUR(afterInv)} prov`} color={extra>0?"#2563EB":"#dc2626"} accent={extra>0?"#eff6ff":"#fef2f2"}/>
               </div>
               <Bar value={tI-extra} max={tI} color={extra>0?"#16a34a":"#dc2626"} label="Comprometido vs Ingreso"/>
             </>:<div style={{textAlign:"center",padding:20,color:"#94a3b8",fontSize:13}}>Mete ingresos en Entrada</div>}
           </div>
           {plan.length>0&&tI>0&&<div style={C.card}>
-            <div style={C.title}>Distribuci\u00f3n del Ingreso</div>
-            {plan.map(item=>{const ok=md.planConfirmed?.[item.id];return<div key={item.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"12px 14px",background:ok?"#f0fdf4":"#f8fafc",borderRadius:10,marginBottom:6,border:ok?"1px solid #bbf7d0":"1px solid #e5e7eb"}}>
-              <div style={{flex:1}}>
-                <div style={{fontWeight:600,fontSize:13,color:ok?"#16a34a":"#1e293b"}}>{ok?"\u2705 ":""}{item.label}</div>
-                <div style={{fontSize:11,color:"#94a3b8",marginTop:2}}>{item.detail}</div>
+            <div style={C.title}>Plan de Distribuci\u00f3n</div>
+            {plan.map(item=>{const ok=md.planConfirmed?.[item.id];const hasReceipt=md.receipts?.[item.id];
+              return<div key={item.id} style={{padding:"14px",background:ok?"#f0fdf4":"#f8fafc",borderRadius:10,marginBottom:8,border:ok?"1px solid #bbf7d0":"1px solid #e5e7eb"}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+                <div style={{flex:1}}>
+                  <div style={{fontWeight:600,fontSize:13,color:ok?"#16a34a":"#1e293b"}}>{ok?"\u2705 ":""}{item.label}</div>
+                  <div style={{fontSize:11,color:"#94a3b8",marginTop:2}}>{item.detail}</div>
+                  {item.from&&item.to&&<div style={{fontSize:11,marginTop:4,color:"#2563EB",fontWeight:500}}>
+                    {data.accounts[item.from]?.icon} {data.accounts[item.from]?.name} &rarr; {data.accounts[item.to]?.icon} {data.accounts[item.to]?.name}
+                  </div>}
+                </div>
+                <div style={{display:"flex",alignItems:"center",gap:8}}>
+                  <span style={{fontWeight:700,fontSize:15,color:ok?"#16a34a":"#2563EB"}}>{EUR(item.amount)}</span>
+                  {!ok&&item.to&&<button onClick={()=>confirmItem(item)} style={{...bt("#16a34a"),padding:"6px 12px",fontSize:11}}>Confirmar</button>}
+                </div>
               </div>
-              <div style={{display:"flex",alignItems:"center",gap:10}}>
-                <span style={{fontWeight:700,fontSize:15,color:ok?"#16a34a":"#2563EB"}}>{EUR(item.amount)}</span>
-                {!ok&&item.dest&&<button onClick={()=>confirmItem(item)} style={{...bt("#16a34a"),padding:"6px 12px",fontSize:11}}>Confirmar</button>}
-              </div>
+              {item.to&&<div style={{marginTop:8,display:"flex",alignItems:"center",gap:8}}>
+                {hasReceipt?<span style={{fontSize:11,color:"#16a34a"}}>{"\ud83d\udcce"} {hasReceipt.name} ({hasReceipt.date})</span>
+                :<><input type="file" accept="image/*" style={{display:"none"}} id={`receipt-${item.id}`} onChange={e=>handleReceipt(item.id,e.target.files?.[0])}/><label htmlFor={`receipt-${item.id}`} style={{fontSize:11,color:"#2563EB",cursor:"pointer",padding:"4px 10px",background:"#eff6ff",borderRadius:6}}>{"\ud83d\udcf7"} Subir comprobante</label></>}
+              </div>}
             </div>})}
-            <div style={{marginTop:10,padding:12,background:"#eff6ff",borderRadius:8,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
-              <span style={{fontSize:12,color:"#2563EB",fontWeight:600}}>{Object.values(md.planConfirmed||{}).filter(Boolean).length}/{plan.filter(p=>p.dest).length} confirmadas</span>
-              <span style={{fontSize:12,color:"#2563EB"}}>Total: {EUR(planTotal)}</span>
+            <div style={{marginTop:10,padding:12,background:"#eff6ff",borderRadius:8,display:"flex",justifyContent:"space-between"}}>
+              <span style={{fontSize:12,color:"#2563EB",fontWeight:600}}>{Object.values(md.planConfirmed||{}).filter(Boolean).length}/{plan.filter(p=>p.to).length} confirmadas</span>
+              <span style={{fontSize:12,color:"#2563EB"}}>Total: {EUR(plan.reduce((s,p)=>s+p.amount,0))}</span>
             </div>
           </div>}
           <div style={C.card}>
@@ -252,7 +307,6 @@ function App(){
           </div>
         </>}
 
-        {/* ENTRADA */}
         {tab==="entrada"&&<>
           <div style={C.card}>
             <div style={C.title}>Registrar Ingreso</div>
@@ -262,7 +316,9 @@ function App(){
                   <option value="">Seleccionar...</option><option>Ramses Fijo</option><option>Ramses Variable</option><option>Mine Fijo</option><option>Mine Variable</option><option>Otro</option>
                 </select></div>
               <div><label style={C.lbl}>Monto \u20ac</label><input style={C.inp} type="number" placeholder="0.00" value={incAmt} onChange={e=>setIncAmt(e.target.value)}/></div>
-              <button style={bt()} onClick={()=>{const a=parseFloat(incAmt);const src=incSrc==="Otro"?(incCustom||"Otro"):incSrc;if(!src||!a)return;const concept=incConcept==="otro"?(incConceptCustom||""):incConcept?[...data.fixedExpenses,...(md.varExpenses||[])].find(f=>f.id===incConcept)?.name||incConcept:"";setMd({...md,incomes:[...(md.incomes||[]),{id:uid(),source:src,amount:a,concept}]});setIncSrc("");setIncAmt("");setIncCustom("");setIncConcept("");setIncConceptCustom("");sT(`\u2705 ${EUR(a)}`)}}>Agregar</button>
+              <button style={bt()} onClick={()=>{const a=parseFloat(incAmt);const src=incSrc==="Otro"?(incCustom||"Otro"):incSrc;if(!src||!a)return;const concept=incConcept==="otro"?(incConceptCustom||""):incConcept?[...data.fixedExpenses,...(md.varExpenses||[])].find(f=>f.id===incConcept)?.name||incConcept:"";
+                const inc={id:uid(),source:src,amount:a,concept,receipt:incReceipt||null};
+                setMd({...md,incomes:[...(md.incomes||[]),inc]});setIncSrc("");setIncAmt("");setIncCustom("");setIncConcept("");setIncConceptCustom("");setIncReceipt(null);sT(`\u2705 ${EUR(a)}`)}}>Agregar</button>
             </div>
             {incSrc==="Otro"&&<div style={{marginTop:10,padding:12,background:"#eff6ff",borderRadius:8}}>
               <label style={C.lbl}>De d\u00f3nde?</label><input style={C.inp} placeholder="Mam\u00e1, freelance..." value={incCustom} onChange={e=>setIncCustom(e.target.value)}/>
@@ -278,19 +334,21 @@ function App(){
             {(incSrc==="Ramses Variable"||incSrc==="Mine Variable")&&incAmt&&<div style={{marginTop:10,padding:10,background:"#fef2f2",borderRadius:8,fontSize:12,color:"#dc2626"}}>
               Se apartar\u00e1n <strong>{EUR(parseFloat(incAmt)*(incSrc==="Ramses Variable"?data.taxConfig.ramsesPct:data.taxConfig.minePct)/100)}</strong> para impuestos
             </div>}
+            <div style={{marginTop:10}}><input type="file" accept="image/*" style={{display:"none"}} ref={fileRef} onChange={e=>{const f=e.target.files?.[0];if(f){const r=new FileReader();r.onload=ev=>setIncReceipt({name:f.name,data:ev.target.result});r.readAsDataURL(f)}}}/><button onClick={()=>fileRef.current?.click()} style={{fontSize:11,color:"#2563EB",cursor:"pointer",padding:"6px 12px",background:"#eff6ff",borderRadius:6,border:"none"}}>{"\ud83d\udcf7"} {incReceipt?`\u2705 ${incReceipt.name}`:"Adjuntar comprobante"}</button></div>
           </div>
           <div style={C.card}>
-            <div style={C.title}>Config Impuestos</div>
-            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10}}>
-              <div><label style={C.lbl}>% Ramses ({data.taxConfig.ramsesPct}%)</label><div style={{display:"flex",gap:6}}><input style={C.inp} type="number" id="txR" placeholder={data.taxConfig.ramsesPct}/><button style={{...bt(),padding:"6px 12px"}} onClick={()=>{const v=parseFloat(document.getElementById("txR").value);if(!isNaN(v))save({...data,taxConfig:{...data.taxConfig,ramsesPct:v}});sT("\u2705")}}>OK</button></div></div>
-              <div><label style={C.lbl}>% Mine ({data.taxConfig.minePct}%)</label><div style={{display:"flex",gap:6}}><input style={C.inp} type="number" id="txM" placeholder={data.taxConfig.minePct}/><button style={{...bt(),padding:"6px 12px"}} onClick={()=>{const v=parseFloat(document.getElementById("txM").value);if(!isNaN(v))save({...data,taxConfig:{...data.taxConfig,minePct:v}});sT("\u2705")}}>OK</button></div></div>
+            <div style={C.title}>Config Impuestos e Inversi\u00f3n</div>
+            <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
+              <div><label style={C.lbl}>% Ramses ({data.taxConfig.ramsesPct}%)</label><div style={{display:"flex",gap:4}}><input style={C.inp} type="number" id="txR" placeholder={data.taxConfig.ramsesPct}/><button style={{...bt(),padding:"6px 10px",fontSize:11}} onClick={()=>{const v=parseFloat(document.getElementById("txR").value);if(!isNaN(v))save({...data,taxConfig:{...data.taxConfig,ramsesPct:v}});sT("\u2705")}}>OK</button></div></div>
+              <div><label style={C.lbl}>% Mine ({data.taxConfig.minePct}%)</label><div style={{display:"flex",gap:4}}><input style={C.inp} type="number" id="txM" placeholder={data.taxConfig.minePct}/><button style={{...bt(),padding:"6px 10px",fontSize:11}} onClick={()=>{const v=parseFloat(document.getElementById("txM").value);if(!isNaN(v))save({...data,taxConfig:{...data.taxConfig,minePct:v}});sT("\u2705")}}>OK</button></div></div>
+              <div><label style={C.lbl}>% Inversi\u00f3n ({data.taxConfig.invPct}%)</label><div style={{display:"flex",gap:4}}><input style={C.inp} type="number" id="txI" placeholder={data.taxConfig.invPct}/><button style={{...bt(),padding:"6px 10px",fontSize:11}} onClick={()=>{const v=parseFloat(document.getElementById("txI").value);if(!isNaN(v))save({...data,taxConfig:{...data.taxConfig,invPct:v}});sT("\u2705")}}>OK</button></div></div>
             </div>
           </div>
           <div style={C.card}>
             <div style={C.title}>Gasto Variable</div>
             <div style={{display:"grid",gridTemplateColumns:"2fr 1fr auto",gap:10,alignItems:"end"}}>
               <div><label style={C.lbl}>Concepto</label><input style={C.inp} placeholder="Cumple, cena..." value={varName} onChange={e=>setVarName(e.target.value)}/></div>
-              <div><label style={C.lbl}>\u20ac</label><input style={C.inp} type="number" placeholder="0" value={varAmt} onChange={e=>setVarAmt(e.target.value)}/></div>
+              <div><label style={C.lbl}>\u20ac</label><input style={C.inp} type="number" value={varAmt} onChange={e=>setVarAmt(e.target.value)}/></div>
               <button style={bt()} onClick={()=>{const a=parseFloat(varAmt);if(!varName||!a)return;setMd({...md,varExpenses:[...(md.varExpenses||[]),{id:uid(),name:varName,amount:a}]});setVarName("");setVarAmt("");sT("\u2705")}}>+</button>
             </div>
           </div>
@@ -306,12 +364,11 @@ function App(){
           <div style={{textAlign:"center",marginTop:16,paddingBottom:20}}><button style={{background:"#fef2f2",color:"#dc2626",border:"1px solid #fecaca",borderRadius:8,padding:"10px 20px",fontWeight:600,cursor:"pointer",fontSize:12}} onClick={()=>{if(confirm("Borrar TODO?")){save(INIT);sT("\ud83d\udd04")}}}>Reiniciar</button></div>
         </>}
 
-        {/* MES A MES */}
         {tab==="mes"&&<>
           <div style={C.card}><div style={C.title}>Ingresos</div>
-            {md.incomes?.length>0?<table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr><th style={C.thr}>Fuente</th><th style={C.thr}>Concepto</th><th style={{...C.thr,textAlign:"right"}}>Monto</th></tr></thead><tbody>
-              {md.incomes.map((i,idx)=><tr key={idx}><td style={C.tdr}>{i.source}</td><td style={{...C.tdr,color:"#94a3b8",fontSize:12}}>{i.concept||"\u2014"}</td><td style={{...C.tdr,textAlign:"right",color:"#16a34a",fontWeight:600}}>{EUR(i.amount)}</td></tr>)}
-              <tr><td style={{...C.tdr,fontWeight:700,borderTop:"2px solid #e5e7eb"}} colSpan={2}>TOTAL</td><td style={{...C.tdr,textAlign:"right",fontWeight:700,color:"#16a34a",borderTop:"2px solid #e5e7eb"}}>{EUR(tI)}</td></tr>
+            {md.incomes?.length>0?<table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr><th style={C.thr}>Fuente</th><th style={C.thr}>Concepto</th><th style={{...C.thr,textAlign:"right"}}>Monto</th><th style={C.thr}}>{"\ud83d\udcce"}</th></tr></thead><tbody>
+              {md.incomes.map((i,idx)=><tr key={idx}><td style={C.tdr}>{i.source}</td><td style={{...C.tdr,color:"#94a3b8",fontSize:12}}>{i.concept||"\u2014"}</td><td style={{...C.tdr,textAlign:"right",color:"#16a34a",fontWeight:600}}>{EUR(i.amount)}</td><td style={{...C.tdr,fontSize:11}}>{i.receipt?"\ud83d\udcce":"\u2014"}</td></tr>)}
+              <tr><td style={{...C.tdr,fontWeight:700,borderTop:"2px solid #e5e7eb"}} colSpan={2}>TOTAL</td><td style={{...C.tdr,textAlign:"right",fontWeight:700,color:"#16a34a",borderTop:"2px solid #e5e7eb"}}>{EUR(tI)}</td><td style={{...C.tdr,borderTop:"2px solid #e5e7eb"}}></td></tr>
             </tbody></table>:<div style={{color:"#94a3b8",fontSize:13,textAlign:"center",padding:20}}>Sin ingresos</div>}
           </div>
           {sw&&<><div style={C.card}><div style={C.title}>Fijos <span style={{fontWeight:400,color:"#94a3b8",fontSize:12}}>&mdash; {EUR(tF)}</span></div>
@@ -323,8 +380,7 @@ function App(){
           <div style={C.card}><div style={C.title}>Deudas <span style={{fontWeight:400,color:"#94a3b8",fontSize:12}}>&mdash; {EUR(tDC)}</span></div>
             <table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr><th style={C.thr}>Deuda</th><th style={{...C.thr,textAlign:"right"}}>Cuota</th><th style={{...C.thr,textAlign:"center",width:50}}>{"\u2713"}</th></tr></thead><tbody>
               {data.debts.map(d=>{const p=md.debtsPaid?.[d.id]||false;return<tr key={d.id} style={{background:p?"#f0fdf4":"transparent"}}><td style={{...C.tdr,color:p?"#16a34a":"#1e293b"}}>{p?"\u2713 ":""}{d.name}</td><td style={{...C.tdr,textAlign:"right"}}>{EUR(d.monthly+(d.seguroMonto||0))}</td><td style={{...C.tdr,textAlign:"center"}}><span onClick={()=>toggleDP(d.id)} style={{cursor:"pointer",fontSize:18}}>{p?"\u2705":"\u2b1c"}</span></td></tr>})}
-            </tbody></table>
-          </div></>}
+            </tbody></table></div></>}
           {!sw&&<div style={C.card}><div style={C.title}>Fijos</div><div style={{textAlign:"center",padding:20,color:"#94a3b8",fontSize:13}}>{pa?"Sin registro":"Futuro"}</div></div>}
           <div style={C.card}><div style={C.title}>Variables <span style={{fontWeight:400,color:"#94a3b8",fontSize:12}}>&mdash; {EUR(tV)}</span></div>
             {md.varExpenses?.length>0?<table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr><th style={C.thr}>Concepto</th><th style={{...C.thr,textAlign:"right"}}>Monto</th><th style={{...C.thr,width:30}}></th></tr></thead><tbody>
@@ -333,7 +389,6 @@ function App(){
           </div>
         </>}
 
-        {/* PREVISIONES */}
         {tab==="prev"&&<>
           <div style={C.card}><div style={C.title}>Metas</div>
             {data.goals.map(g=>{const p=pct(g.saved,g.target);return<div key={g.id} style={{marginBottom:20,opacity:g.active?1:0.4}}>
@@ -342,13 +397,12 @@ function App(){
                 <StatBox label="Ahorrado" value={EUR(g.saved)} color="#2563EB" accent="#eff6ff"/>
                 <StatBox label="Objetivo" value={EUR(g.target)} color="#1e293b" accent="#f8fafc"/>
                 <StatBox label={g.saved>=g.target?"Listo":"Falta"} value={g.saved>=g.target?"\u2705":EUR(g.target-g.saved)} color={g.saved>=g.target?"#16a34a":"#d97706"} accent={g.saved>=g.target?"#f0fdf4":"#fffbeb"}/>
-              </div>
-              <Bar value={g.saved} max={g.target} color={p>=100?"#16a34a":"#2563EB"} label="Progreso"/>
+              </div><Bar value={g.saved} max={g.target} color={p>=100?"#16a34a":"#2563EB"} label="Progreso"/>
             </div>})}
           </div>
           <div style={C.card}><div style={C.title}>Previsiones <span style={{fontWeight:400,color:"#94a3b8",fontSize:12}}>&mdash; {EUR(tPM)}/mes</span></div>
             <table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr><th style={C.thr}>Concepto</th><th style={{...C.thr,textAlign:"right"}}>Total</th><th style={{...C.thr,textAlign:"right"}}>Ahorrado</th><th style={{...C.thr,textAlign:"right"}}>Fecha</th><th style={{...C.thr,textAlign:"right"}}>Meses</th><th style={{...C.thr,textAlign:"right"}}>\u20ac/mes</th><th style={{...C.thr,textAlign:"right"}}>%</th></tr></thead><tbody>
-              {provSorted.map(p=>{const m=p.type==="monthly"?null:mUntil(p.month,p.year);const need=getProvNeed(p);const urg=m!==null&&m<=2;const sv=p.saved||0;const done=p.type==="dated"&&sv>=p.amount;const share=tPM>0?Math.round(need/tPM*100):0;
+              {provSorted.map(p=>{const m=p.type==="monthly"?null:mUntil(p.month,p.year);const need=getPN(p);const urg=m!==null&&m<=2;const sv=p.saved||0;const done=p.type==="dated"&&sv>=p.amount;const share=tPM>0?Math.round(need/tPM*100):0;
                 return<tr key={p.id} style={{background:done?"#f0fdf4":urg?"#fef2f2":"transparent"}}>
                   <td style={{...C.tdr,fontWeight:urg?600:400,color:done?"#16a34a":urg?"#dc2626":"#1e293b"}}>{done?"\u2705 ":urg?"\u26a0\ufe0f ":""}{p.name}</td>
                   <td style={{...C.tdr,textAlign:"right"}}>{p.type==="monthly"?EUR(p.amount)+"/m":EUR(p.amount)}</td>
@@ -358,20 +412,18 @@ function App(){
                   <td style={{...C.tdr,textAlign:"right",fontWeight:600,color:done?"#16a34a":urg?"#dc2626":"#2563EB"}}>{done?"\u2014":EUR(need)}</td>
                   <td style={{...C.tdr,textAlign:"right",color:"#94a3b8",fontSize:12}}>{done?"\u2014":`${share}%`}</td>
                 </tr>})}
-              <tr><td style={{...C.tdr,fontWeight:700,borderTop:"2px solid #e5e7eb"}} colSpan={5}>TOTAL/MES</td><td style={{...C.tdr,textAlign:"right",fontWeight:700,color:"#2563EB",borderTop:"2px solid #e5e7eb"}}>{EUR(tPM)}</td><td style={{...C.tdr,textAlign:"right",fontWeight:700,borderTop:"2px solid #e5e7eb"}}>100%</td></tr>
+              <tr><td style={{...C.tdr,fontWeight:700,borderTop:"2px solid #e5e7eb"}} colSpan={5}>TOTAL/MES</td><td style={{...C.tdr,textAlign:"right",fontWeight:700,color:"#2563EB",borderTop:"2px solid #e5e7eb"}}>{EUR(tPM)}</td><td style={{...C.tdr,borderTop:"2px solid #e5e7eb",textAlign:"right",fontWeight:700}}>100%</td></tr>
             </tbody></table>
           </div>
         </>}
 
-        {/* INVERSIONES */}
         {tab==="inv"&&<>
           <div style={C.card}>
             <div style={C.title}>Trade Republic</div>
             {(()=>{const pp=trTI>0?((trPnl/trTI)*100).toFixed(1):"0.0";return<div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10,marginBottom:16}}>
               <StatBox label="Invertido" value={EUR(trTI)} color="#2563EB" accent="#eff6ff"/><StatBox label="Valor" value={EUR(data.investments.tradeRepublic.currentValue)} color="#1e293b" accent="#f8fafc"/><StatBox label="G/P" value={`${EUR(trPnl)} (${pp}%)`} color={trPnl>=0?"#16a34a":"#dc2626"} accent={trPnl>=0?"#f0fdf4":"#fef2f2"}/></div>})()}
             {data.investments.tradeRepublic.purchases.length>0&&<table style={{width:"100%",borderCollapse:"collapse",marginBottom:12}}><thead><tr><th style={C.thr}>Fecha</th><th style={C.thr}>Tipo</th><th style={C.thr}>Activo</th><th style={{...C.thr,textAlign:"right"}}>Cant</th><th style={{...C.thr,textAlign:"right"}}>\u20ac/u</th><th style={{...C.thr,textAlign:"right"}}>Total</th><th style={{...C.thr,width:25}}></th></tr></thead><tbody>
-              {data.investments.tradeRepublic.purchases.map(p=><tr key={p.id}><td style={C.tdr}>{p.date}</td><td style={C.tdr}><span style={{padding:"2px 6px",borderRadius:4,fontSize:10,fontWeight:600,background:p.type==="ETF"?"#eff6ff":"#f5f3ff",color:p.type==="ETF"?"#2563EB":"#7c3aed"}}>{p.type}</span></td><td style={C.tdr}>{p.name}</td><td style={{...C.tdr,textAlign:"right"}}>{p.quantity}</td><td style={{...C.tdr,textAlign:"right"}}>{EUR(p.pricePerUnit)}</td><td style={{...C.tdr,textAlign:"right",fontWeight:600}}>{EUR(p.quantity*p.pricePerUnit)}</td><td style={{...C.tdr,textAlign:"center"}}><span style={{cursor:"pointer"}} onClick={()=>{save({...data,investments:{...data.investments,tradeRepublic:{...data.investments.tradeRepublic,purchases:data.investments.tradeRepublic.purchases.filter(x=>x.id!==p.id)}}});sT("\ud83d\uddd1")}}>&#128465;</span></td></tr>)}
-            </tbody></table>}
+              {data.investments.tradeRepublic.purchases.map(p=><tr key={p.id}><td style={C.tdr}>{p.date}</td><td style={C.tdr}><span style={{padding:"2px 6px",borderRadius:4,fontSize:10,fontWeight:600,background:p.type==="ETF"?"#eff6ff":"#f5f3ff",color:p.type==="ETF"?"#2563EB":"#7c3aed"}}>{p.type}</span></td><td style={C.tdr}>{p.name}</td><td style={{...C.tdr,textAlign:"right"}}>{p.quantity}</td><td style={{...C.tdr,textAlign:"right"}}>{EUR(p.pricePerUnit)}</td><td style={{...C.tdr,textAlign:"right",fontWeight:600}}>{EUR(p.quantity*p.pricePerUnit)}</td><td style={{...C.tdr,textAlign:"center"}}><span style={{cursor:"pointer"}} onClick={()=>{save({...data,investments:{...data.investments,tradeRepublic:{...data.investments.tradeRepublic,purchases:data.investments.tradeRepublic.purchases.filter(x=>x.id!==p.id)}}});sT("\ud83d\uddd1")}}>&#128465;</span></td></tr>)}</tbody></table>}
             <div style={{padding:12,background:"#f8fafc",borderRadius:8,marginBottom:12}}>
               <div style={{fontSize:12,fontWeight:600,marginBottom:8}}>Nueva compra</div>
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:8}}>
@@ -399,8 +451,7 @@ function App(){
               <button style={bt("#d97706")} onClick={()=>{const p=parseFloat(gCur);if(!p)return;save({...data,investments:{...data.investments,gold:{...data.investments.gold,currentPricePerGram:p}}});setGCur("");sT("\u2705")}}>OK</button>
             </div>
             {data.investments.gold.purchases.length>0&&<table style={{width:"100%",borderCollapse:"collapse",marginBottom:12}}><thead><tr><th style={C.thr}>Fecha</th><th style={C.thr}>Marca</th><th style={{...C.thr,textAlign:"right"}}>g</th><th style={{...C.thr,textAlign:"right"}}>Mercado</th><th style={{...C.thr,textAlign:"right"}}>Pagu\u00e9</th><th style={{...C.thr,width:25}}></th></tr></thead><tbody>
-              {data.investments.gold.purchases.map(g=><tr key={g.id}><td style={C.tdr}>{g.date}</td><td style={{...C.tdr,color:"#94a3b8",fontSize:12}}>{g.brand||"\u2014"}</td><td style={{...C.tdr,textAlign:"right"}}>{g.grams}g</td><td style={{...C.tdr,textAlign:"right",fontSize:12}}>{EUR(g.marketPrice)}/g</td><td style={{...C.tdr,textAlign:"right",fontWeight:600}}>{EUR(g.paidTotal)}</td><td style={{...C.tdr,textAlign:"center"}}><span style={{cursor:"pointer"}} onClick={()=>{save({...data,investments:{...data.investments,gold:{...data.investments.gold,purchases:data.investments.gold.purchases.filter(x=>x.id!==g.id)}}});sT("\ud83d\uddd1")}}>&#128465;</span></td></tr>)}
-            </tbody></table>}
+              {data.investments.gold.purchases.map(g=><tr key={g.id}><td style={C.tdr}>{g.date}</td><td style={{...C.tdr,color:"#94a3b8",fontSize:12}}>{g.brand||"\u2014"}</td><td style={{...C.tdr,textAlign:"right"}}>{g.grams}g</td><td style={{...C.tdr,textAlign:"right",fontSize:12}}>{EUR(g.marketPrice)}/g</td><td style={{...C.tdr,textAlign:"right",fontWeight:600}}>{EUR(g.paidTotal)}</td><td style={{...C.tdr,textAlign:"center"}}><span style={{cursor:"pointer"}} onClick={()=>{save({...data,investments:{...data.investments,gold:{...data.investments.gold,purchases:data.investments.gold.purchases.filter(x=>x.id!==g.id)}}});sT("\ud83d\uddd1")}}>&#128465;</span></td></tr>)}</tbody></table>}
             <div style={{padding:12,background:"#f8fafc",borderRadius:8}}>
               <div style={{fontSize:12,fontWeight:600,marginBottom:8}}>Nueva compra</div>
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:8}}>
@@ -429,7 +480,6 @@ function App(){
           </div>
         </>}
 
-        {/* DEUDAS */}
         {tab==="deudas"&&<>
           <div style={C.card}><div style={C.title}>Resumen <span style={{fontWeight:400,color:"#94a3b8",fontSize:12}}>&mdash; {EUR(tDR)} &middot; {EUR(tDC)}/mes</span></div>
             <Bar value={data.debts.reduce((s,d)=>s+d.paid,0)} max={data.debts.reduce((s,d)=>s+d.capitalInicial,0)} color="#2563EB" label="Progreso"/></div>
@@ -449,45 +499,28 @@ function App(){
           </div>
         </>}
 
-        {/* CUENTAS */}
         {tab==="cuentas"&&<>
           <div style={C.card}><div style={C.title}>Saldos</div>
             {Object.entries(data.accounts).map(([k,a])=><div key={k} style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"12px 14px",background:k==="impuestos"?"#fef2f2":"#f8fafc",borderRadius:10,marginBottom:6,border:k==="impuestos"?"1px solid #fecaca":"1px solid #e5e7eb"}}>
-              <div style={{flex:1}}><div style={{fontWeight:600,fontSize:13}}>{a.icon} {a.name} {k==="impuestos"&&<span style={{fontSize:10,color:"#dc2626",fontWeight:700}}>{"\ud83d\udd12"} INTOCABLE</span>}</div><div style={{fontSize:11,color:"#94a3b8",marginTop:2}}>{a.desc}</div></div>
-              <div style={{fontWeight:700,fontSize:16,color:a.balance>0?"#16a34a":"#94a3b8",minWidth:100,textAlign:"right"}}>{EUR(a.balance)}</div>
+              <div style={{flex:1}}><div style={{fontWeight:600,fontSize:13}}>{a.icon} {a.name} {k==="impuestos"&&<span style={{fontSize:10,color:"#dc2626",fontWeight:700}}>{"\ud83d\udd12"}</span>}</div><div style={{fontSize:11,color:"#94a3b8",marginTop:2}}>{a.desc}</div></div>
+              <div style={{fontWeight:700,fontSize:16,color:a.balance>0?"#16a34a":a.balance<0?"#dc2626":"#94a3b8",minWidth:100,textAlign:"right"}}>{EUR(a.balance)}</div>
             </div>)}
-            <div style={{marginTop:8,padding:10,background:"#f0fdf4",borderRadius:8,textAlign:"center"}}>
-              <span style={{fontSize:12,color:"#16a34a",fontWeight:600}}>Total: {EUR(Object.values(data.accounts).reduce((s,a)=>s+a.balance,0))}</span>
-            </div>
+            <div style={{marginTop:8,padding:10,background:"#f0fdf4",borderRadius:8,textAlign:"center"}}><span style={{fontSize:12,color:"#16a34a",fontWeight:600}}>Total: {EUR(Object.values(data.accounts).reduce((s,a)=>s+a.balance,0))}</span></div>
           </div>
-          <div style={C.card}>
-            <div style={C.title}>Transferencia</div>
+          <div style={C.card}><div style={C.title}>Transferencia</div>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:10,marginBottom:10}}>
               <div><label style={C.lbl}>De</label><select style={sel} value={txFrom} onChange={e=>setTxFrom(e.target.value)}>{Object.entries(data.accounts).map(([k,a])=><option key={k} value={k}>{a.icon} {a.name}</option>)}</select></div>
               <div><label style={C.lbl}>A</label><select style={sel} value={txTo} onChange={e=>setTxTo(e.target.value)}>{Object.entries(data.accounts).map(([k,a])=><option key={k} value={k}>{a.icon} {a.name}</option>)}</select></div>
             </div>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr auto",gap:10,alignItems:"end"}}>
-              <div><label style={C.lbl}>Monto \u20ac</label><input style={C.inp} type="number" placeholder="0.00" value={txAmt} onChange={e=>setTxAmt(e.target.value)}/></div>
-              <div><label style={C.lbl}>Nota</label><input style={C.inp} placeholder="N\u00f3mina..." value={txNote} onChange={e=>setTxNote(e.target.value)}/></div>
-              <button style={bt("#0891b2")} onClick={()=>{
-                const a=parseFloat(txAmt);if(!a||txFrom===txTo)return sT("Verifica datos");
-                save({...data,accounts:{...data.accounts,[txFrom]:{...data.accounts[txFrom],balance:data.accounts[txFrom].balance-a},[txTo]:{...data.accounts[txTo],balance:data.accounts[txTo].balance+a}},transfers:[...(data.transfers||[]),{id:uid(),from:txFrom,to:txTo,amount:a,note:txNote||"",date:new Date().toLocaleDateString("es-ES")}]});
-                setTxAmt("");setTxNote("");sT(`\u2705 ${EUR(a)} transferido`);
-              }}>Transferir</button>
+              <div><label style={C.lbl}>\u20ac</label><input style={C.inp} type="number" value={txAmt} onChange={e=>setTxAmt(e.target.value)}/></div>
+              <div><label style={C.lbl}>Nota</label><input style={C.inp} placeholder="N\u00f3mina marzo" value={txNote} onChange={e=>setTxNote(e.target.value)}/></div>
+              <button style={bt("#0891b2")} onClick={()=>{const a=parseFloat(txAmt);if(!a||txFrom===txTo)return sT("Verifica");save({...data,accounts:{...data.accounts,[txFrom]:{...data.accounts[txFrom],balance:data.accounts[txFrom].balance-a},[txTo]:{...data.accounts[txTo],balance:data.accounts[txTo].balance+a}},transfers:[...(data.transfers||[]),{id:uid(),from:txFrom,to:txTo,amount:a,note:txNote||"",date:new Date().toLocaleDateString("es-ES")}]});setTxAmt("");setTxNote("");sT("\u2705")}}>Transferir</button>
             </div>
           </div>
-          {data.transfers?.length>0&&<div style={C.card}>
-            <div style={C.title}>Historial</div>
-            <table style={{width:"100%",borderCollapse:"collapse"}}>
-              <thead><tr><th style={C.thr}>Fecha</th><th style={C.thr}>De &rarr; A</th><th style={{...C.thr,textAlign:"right"}}>Monto</th><th style={C.thr}>Nota</th></tr></thead>
-              <tbody>{[...data.transfers].reverse().slice(0,20).map(tx=><tr key={tx.id}>
-                <td style={C.tdr}>{tx.date}</td>
-                <td style={C.tdr}>{data.accounts[tx.from]?.icon}&rarr;{data.accounts[tx.to]?.icon} {data.accounts[tx.to]?.name}</td>
-                <td style={{...C.tdr,textAlign:"right",fontWeight:600}}>{EUR(tx.amount)}</td>
-                <td style={{...C.tdr,color:"#94a3b8",fontSize:12}}>{tx.note}</td>
-              </tr>)}</tbody>
-            </table>
-          </div>}
+          {data.transfers?.length>0&&<div style={C.card}><div style={C.title}>Historial</div>
+            <table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr><th style={C.thr}>Fecha</th><th style={C.thr}>De&rarr;A</th><th style={{...C.thr,textAlign:"right"}}>\u20ac</th><th style={C.thr}>Nota</th></tr></thead><tbody>
+              {[...data.transfers].reverse().slice(0,20).map(tx=><tr key={tx.id}><td style={C.tdr}>{tx.date}</td><td style={C.tdr}>{data.accounts[tx.from]?.icon}&rarr;{data.accounts[tx.to]?.icon} {data.accounts[tx.to]?.name}</td><td style={{...C.tdr,textAlign:"right",fontWeight:600}}>{EUR(tx.amount)}</td><td style={{...C.tdr,color:"#94a3b8",fontSize:12}}>{tx.note}</td></tr>)}</tbody></table></div>}
         </>}
       </div>
       {toast&&<div style={{position:"fixed",bottom:30,left:"50%",transform:"translateX(-50%)",background:"#2563EB",color:"#fff",padding:"12px 24px",borderRadius:10,fontWeight:600,fontSize:14,zIndex:100,boxShadow:"0 4px 20px rgba(37,99,235,0.3)"}}>{toast}</div>}
