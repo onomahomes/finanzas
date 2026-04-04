@@ -398,7 +398,7 @@ function App(){
 
         {tab==="mes"&&<>
           <div style={C.card}><div style={C.title}>Ingresos</div>
-            {md.incomes?.length>0?<table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr><th style={C.thr}>Fuente</th><th style={C.thr}>Concepto</th><th style={{...C.thr,textAlign:"right"}}>Monto</th><th style={C.thr}}>{"\ud83d\udcce"}</th></tr></thead><tbody>
+            {md.incomes?.length>0?<table style={{width:"100%",borderCollapse:"collapse"}}><thead><tr><th style={C.thr}>Fuente</th><th style={C.thr}>Concepto</th><th style={{...C.thr,textAlign:"right"}}>Monto</th><th style={C.thr}>{"\ud83d\udcce"}</th></tr></thead><tbody>
               {md.incomes.map((i,idx)=><tr key={idx}><td style={C.tdr}>{i.source}</td><td style={{...C.tdr,color:"#94a3b8",fontSize:12}}>{i.concept||"\u2014"}</td><td style={{...C.tdr,textAlign:"right",color:"#16a34a",fontWeight:600}}>{EUR(i.amount)}</td><td style={{...C.tdr,fontSize:11}}>{i.receipt?"\ud83d\udcce":"\u2014"}</td></tr>)}
               <tr><td style={{...C.tdr,fontWeight:700,borderTop:"2px solid #e5e7eb"}} colSpan={2}>TOTAL</td><td style={{...C.tdr,textAlign:"right",fontWeight:700,color:"#16a34a",borderTop:"2px solid #e5e7eb"}}>{EUR(tI)}</td><td style={{...C.tdr,borderTop:"2px solid #e5e7eb"}}></td></tr>
             </tbody></table>:<div style={{color:"#94a3b8",fontSize:13,textAlign:"center",padding:20}}>Sin ingresos</div>}
